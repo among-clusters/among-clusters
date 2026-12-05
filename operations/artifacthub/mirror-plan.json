@@ -1,0 +1,913 @@
+{
+  "charts": [
+    {
+      "destination": "ghcr.io/pillars-infra/charts/among-clusters",
+      "metadata": "artifacthub/helm/among-clusters/artifacthub-repo.yml",
+      "metadataDigest": "sha256:a3329a1b1532b9d4d7ef8c4df52283e50b2825e9afd1f4857ae787aa5a0a0097",
+      "name": "among-clusters",
+      "repositoryID": "3bc3bbb4-917a-42ff-ba83-6f83d9bfc013",
+      "versions": [
+        {
+          "digest": "sha256:f664895318589bcf5653ef552d78486d2e5581d1badb9fc516afc0ed4a743266",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.29"
+        },
+        {
+          "digest": "sha256:5362e33506d51610c752427cc280f7256942d0543845c869dbc3c3c0b4186bb5",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.30"
+        },
+        {
+          "digest": "sha256:6c3cfbf1c66dd7c6cc0d37384f3263465203981b6f1a8edd9c2855b50575a480",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.31"
+        },
+        {
+          "digest": "sha256:4314de06cce7ad5111e846217b03234cfa9ba943d8fb50df975758e0b467c64d",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.32"
+        },
+        {
+          "digest": "sha256:61acfda61bb27c3f8f035de7e5fe0a56e23ac903f2c792365b0698426b9429ae",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.33"
+        },
+        {
+          "digest": "sha256:b2adeaa694c935e732d7103bb0c4d31fa3fd4d28e05edba828046ffba8e990fa",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.34"
+        },
+        {
+          "digest": "sha256:8826a8340d0970c527531f236a74026b8f59d9eb04bc21b625c79d1f3cb07550",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.35"
+        },
+        {
+          "digest": "sha256:95fa5d6095162e912ee1c276838deaceb54245c82bb5e26f57a88a90ad508aa0",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.36"
+        },
+        {
+          "digest": "sha256:1ac8394ab2220b623098d74131e33cf8f1ec4f585d714f6e6fb78fca42579549",
+          "source": "ghcr.io/among-clusters/charts/among-clusters",
+          "tag": "0.3.37"
+        },
+        {
+          "digest": "sha256:61ea9103f12ab032634d8f469eca1e6e3a0ce647229d3bef9c97a2c482c3a53c",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.0"
+        },
+        {
+          "digest": "sha256:b413bf71389eca06031f419123355bf52dd4ef8a2b8744e06d3249cf427fb084",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.1"
+        },
+        {
+          "digest": "sha256:2ca8e0e4c760a5628b2296d1085cd6b6318e42a70c2758208a78af51237e2f8d",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.2"
+        },
+        {
+          "digest": "sha256:fd12007f2ac646d2784108d885f9ea7bb195c70c9f4e82d89413983d0f97d83b",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.3"
+        },
+        {
+          "digest": "sha256:41c0509b60e9a57668daa5d51f960fdd1249e2c65c5458feb73e59846bb3ca18",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.4"
+        },
+        {
+          "digest": "sha256:e8adb63acfbf19f7adce6e017d5c4b13de57d2ac2a972977fc82d85da989d6a8",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.6"
+        },
+        {
+          "digest": "sha256:0fa0d33c72beb6422899e6b4f96e5a56aaaa58b7e0e78dea4a0b7244edfa0950",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.7"
+        },
+        {
+          "digest": "sha256:224872671a77904d0f568a7a2651c1ea91d4e56c870fcb4b5250121b0c4d63e6",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.2.8"
+        },
+        {
+          "digest": "sha256:a6ca24a43d39ee82dc87d90e63c1cd17a0b08bc28f963a00158805e2af70630c",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.0"
+        },
+        {
+          "digest": "sha256:8e60626e8e818476ca715644aaab677cae7847cc03ab0e3f578f7fabb7255aa4",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.1"
+        },
+        {
+          "digest": "sha256:adb623e7e43abc999b30eb347cd2f83ec12f773241a2e744cbc00b15e35e50cf",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.2"
+        },
+        {
+          "digest": "sha256:3122550a397f1533b1263b04a4b8f2abf8f29dcc7efa45850c56fcf4ea48c75e",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.3"
+        },
+        {
+          "digest": "sha256:860464e9f6b6c6be6cce4823f6769d2a1822209ee7ad367f532c7cd8afcbb9d4",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.4"
+        },
+        {
+          "digest": "sha256:7a9b8c8113570b40ccaa855a7211c6d3f6ed25a8995d147f785d719a12a291a2",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.5"
+        },
+        {
+          "digest": "sha256:de7f9a78c55cfbe4821411cd4e39b2e00761217ce6cf7977e805be87c9359aed",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.6"
+        },
+        {
+          "digest": "sha256:3e12f3cdc3bf4db8e24964695452fd2c8e67b0805a4d52f5992151a13c2f467f",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.7"
+        },
+        {
+          "digest": "sha256:a3c3945518cb903912e1e40dfbf245557023043e21069e8c8c1d71d189bdd628",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.8"
+        },
+        {
+          "digest": "sha256:5850bf6defd3c56d7680ac4cf88cf6ac65f035c4fa184b5ebfad3ded0db0441c",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.9"
+        },
+        {
+          "digest": "sha256:e3d5f3d2ae87dc503eaccf7a7f34139e79e1353a7de9ad26ed06a4925442c116",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.10"
+        },
+        {
+          "digest": "sha256:723f4970a1038829195a24211faddbd999a0a53cb830a2355703856ecbff7f63",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.11"
+        },
+        {
+          "digest": "sha256:c37248667e7c438a203319a1d84b6eb974cff13c3cd6390d7966d8a5a33d9984",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.12"
+        },
+        {
+          "digest": "sha256:f72302f30375ff0119a1f52b2975c19ba7ba4ce47f66b93ae55600f764d1a7a8",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.13"
+        },
+        {
+          "digest": "sha256:504500ecb1bc2b2593fc84b5a91c15d8ef4aa98bb56a2147f34ad4c3fef82f45",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.14"
+        },
+        {
+          "digest": "sha256:27231189418895cc832da84c6feac741456913c8bd5a08ff6a1b91054d4121f7",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.15"
+        },
+        {
+          "digest": "sha256:51b8c279498660d78bdfeb6c01727bef381c03493805ef160bea06e0dfbceb45",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.16"
+        },
+        {
+          "digest": "sha256:a4b4ef6644065155f0ddacada703b0113f96d8ecd85e97f8fce3060f79489bd6",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.17"
+        },
+        {
+          "digest": "sha256:bf69eca4dec2cb9c62d3a427b17e8af46365cb62ac7aa30ceaeaa659eab2eaea",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.18"
+        },
+        {
+          "digest": "sha256:839211e3ff4801292b9289ac858fd3928188001f8de7eb7b738c36ebaa4baddb",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.19"
+        },
+        {
+          "digest": "sha256:97579ae52b481c13b286cc3785569e917b27a8658f23e086f8941a47fe219bf3",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.20"
+        },
+        {
+          "digest": "sha256:35c1afb894dfd2eef7d56881d9777bd2fadb2ae8d242c7502ffc8598f5213158",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.21"
+        },
+        {
+          "digest": "sha256:8eafb4ae80f4597fbdbf5c3f9a566c68b0e4c79960472cb2f453a94f1ce5d30b",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.22"
+        },
+        {
+          "digest": "sha256:93a77c8858122f740a0ac9f37b123d370224d859f0efb7554ad5d93ab9f71dc9",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.23"
+        },
+        {
+          "digest": "sha256:11ffe66f58e8fdc983d370849eb6af4d122ace5f5108730cfdfb714dee5ba054",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.24"
+        },
+        {
+          "digest": "sha256:50c2f091eb390132ad071e417753e3972f7c47d034c6b79760eec629377f8159",
+          "source": "ghcr.io/re8ch/charts/among-clusters",
+          "tag": "0.3.25"
+        }
+      ]
+    },
+    {
+      "destination": "ghcr.io/pillars-infra/charts/among-clusters-agent",
+      "metadata": "artifacthub/helm/among-clusters-agent/artifacthub-repo.yml",
+      "metadataDigest": "sha256:29be122ebacd1f80e4b7586be31698be86acbc58236c55b6702afb1b159ce3dc",
+      "name": "among-clusters-agent",
+      "repositoryID": "0216560a-a252-4598-8958-85ba8bf87f45",
+      "versions": [
+        {
+          "digest": "sha256:6c8d6deeed701c9a002970600f37088cf897ac479df9b5006b1d7b3e99d1f9b9",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.29"
+        },
+        {
+          "digest": "sha256:b3983690c957de1d856c111587d52edca1fbb0759b21c716ec79dbc847c388c8",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.30"
+        },
+        {
+          "digest": "sha256:9918d4ddf34094ae0c943c133c5087706043e60df43550cc979e6031426b71c3",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.31"
+        },
+        {
+          "digest": "sha256:fff6d55850d2b3e0b964657becd3955fc3b66e6d4a99de9191e6edf1326326da",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.32"
+        },
+        {
+          "digest": "sha256:0f24acdd43c7aa44c4157ac7704e20f969ce17e3819c580a736e12916473050a",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.33"
+        },
+        {
+          "digest": "sha256:3c847b188cb7ecc6fa12cbe9878cf50c2b982c9d71f3301a9586f78374dea077",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.34"
+        },
+        {
+          "digest": "sha256:4e6690b30d6cbe556813b2ecc590b6d1cee69d513a5b4557952f12391bd126db",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.35"
+        },
+        {
+          "digest": "sha256:55666975b1479e8e271e47b1aee96a8e785488f3e36a7a73ff15e3862a8614e0",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.36"
+        },
+        {
+          "digest": "sha256:d96aae1a3147c5c9f09f9f6294198bc23c2db37b01cc36e2191b72b30da1c118",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-agent",
+          "tag": "0.3.37"
+        },
+        {
+          "digest": "sha256:1067d3c01fc58a276b53d35cf6026332641cf6ddbfc8280bf0257bf628a8a9a2",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.0"
+        },
+        {
+          "digest": "sha256:360fd73fd14ced8e29b2ee6aa437c2f57eeba987301bd4d79cc62b9d59e07a21",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.1"
+        },
+        {
+          "digest": "sha256:46de2cfd5f26e6188359c4a58790bdc89fb8c843948d2b0db3691d4c088e6c88",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.2"
+        },
+        {
+          "digest": "sha256:70cefbbc815025911951ed127502335ff03d6c03ed6d66f19a0dfdcb7e56d4d0",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.3"
+        },
+        {
+          "digest": "sha256:8e6c8ed53d5dd0aaa53c4443e01b8dcc1b0daf7c1450e2a234e636fdd47c52c4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.4"
+        },
+        {
+          "digest": "sha256:fab7ff97c9f071c40b717c3e503c02c738cf076aed2d33b9fe1e1413bdb7eb14",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.5"
+        },
+        {
+          "digest": "sha256:572ccdd73533f63b8cfacfb67ecf727e5dfbd7084cee6f17928db860d7462615",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.6"
+        },
+        {
+          "digest": "sha256:fa7fd3afc06b878c6518f4fda9eaba449f714767edbd21628bec14601195dbb4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.7"
+        },
+        {
+          "digest": "sha256:292fb455718fc886d3202f4eee7d2efa349054a90104982802ac76423e9d79a1",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.2.8"
+        },
+        {
+          "digest": "sha256:931ad593c4e3abe7bfaa0d1b3193a760955294aad0824597d7809195c45f7fa0",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.0"
+        },
+        {
+          "digest": "sha256:22cf381186671df6c59f69d2c7010634d10a50fc614e76b245c8891e6355a5ac",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.1"
+        },
+        {
+          "digest": "sha256:516e9a93ecdd796e887287cefaf2e7a266cc13babb92c239191aa516ac50e207",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.2"
+        },
+        {
+          "digest": "sha256:d04df15c7030282f98f143ce90341474a0922cc2f22d63df528f3d7336c2a6c2",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.3"
+        },
+        {
+          "digest": "sha256:dd16eb6106a082b244a4dab1e8eeddad52979698d54865a5e9886171effa1e89",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.4"
+        },
+        {
+          "digest": "sha256:7a7e963ab159cf7f32683f5ce2666b3eb056e5ceb9499571205be738bc70c1bf",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.5"
+        },
+        {
+          "digest": "sha256:5e58c45e8ceb5e9089df0cd0021b66fff473f59bcd2042385682ac0c48b274c8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.6"
+        },
+        {
+          "digest": "sha256:58df2739c590e2c66b3261a7f3da0cf9f8bb362f4ec4e691fcee0fe7aa4161d8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.7"
+        },
+        {
+          "digest": "sha256:f3d90198839716f78ab3eb0d8928ec6b903352f31e021f021a9cdf7f5a6c67fd",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.8"
+        },
+        {
+          "digest": "sha256:b6d67c40cf7305914fb079b43fbddb4e1026e2b79cdd4f422f333746a058425d",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.9"
+        },
+        {
+          "digest": "sha256:31916a8eebab7951591bb74046c62c72e3d8504a5b1ea82e149c75ea6ed40d01",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.10"
+        },
+        {
+          "digest": "sha256:d7df928ad42ca056b042c8224f9e08a011def09595969fff404c4657de5bae0a",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.11"
+        },
+        {
+          "digest": "sha256:e9c24e8bc1f6930c068d4985b7d11c7dfe2aedbd02201a9302944cc33b187d20",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.12"
+        },
+        {
+          "digest": "sha256:9c1c5f04765fc588a84487fafb4e9f94f6429aa6cc7f5822cce632b150ff4a2c",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.13"
+        },
+        {
+          "digest": "sha256:135d3ac622cfa7a98ec7ca9bbe118f09e8606bacbaa342fa9ff5a64fe3b788be",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.14"
+        },
+        {
+          "digest": "sha256:1f68997b3f479d3c02b53eb6468d632aca5be7796c858fd02cdcb08ba72434ae",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.15"
+        },
+        {
+          "digest": "sha256:9040982d1bc6971357e87c4ae7da7cb2430941d4981de7864900a8951efce42e",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.16"
+        },
+        {
+          "digest": "sha256:1b23d6442731c756cf85fe0031605a2c284c41ffe6c51132a3f2f2caa6341c98",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.17"
+        },
+        {
+          "digest": "sha256:50a81ae38927a2adc8532188504c2946a9cda579fd7fc5c6b85288573d026266",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.18"
+        },
+        {
+          "digest": "sha256:50a481d19e18664c08beb1845f621d5e62bf8edf52563d043682840a5e1d847b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.19"
+        },
+        {
+          "digest": "sha256:d90e9ee06ffdfaa449cb7431d32c96eefa94992c1410b104e8bda6bc8b8b1dd8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.20"
+        },
+        {
+          "digest": "sha256:73e10e50fbe8d379f5e015c2024c737036b34f8bd5825d6581d993667b56150c",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.21"
+        },
+        {
+          "digest": "sha256:9c9ce03c2a4d8ebc2e7c35914d7ab41b396cb03173b3a9a085d8d9796818c878",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.22"
+        },
+        {
+          "digest": "sha256:9197d49ac32c39013bae281f66841b1722ff862a9202adddb1adeadf910cb730",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.23"
+        },
+        {
+          "digest": "sha256:cf18bab81142373c1f7e0683e284c7d21f34a56a908cc5e26186d6cc6216829a",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.24"
+        },
+        {
+          "digest": "sha256:e546d8e9056a85b813488524282727a6135a0cc544f39d2dc5a8afe23bb042a3",
+          "source": "ghcr.io/re8ch/charts/among-clusters-agent",
+          "tag": "0.3.25"
+        }
+      ]
+    },
+    {
+      "destination": "ghcr.io/pillars-infra/charts/among-clusters-hub",
+      "metadata": "artifacthub/helm/among-clusters-hub/artifacthub-repo.yml",
+      "metadataDigest": "sha256:bca7d801095f9d91c2b1e73ed9061b68e9602d0ed05c7b91fe36a25126ec7a21",
+      "name": "among-clusters-hub",
+      "repositoryID": "2af8d637-344e-469d-a269-69a8927c4020",
+      "versions": [
+        {
+          "digest": "sha256:34b65852375c7ed1da2b4dd599b740257da9d0cee360b1fca64e4a59306c660f",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.29"
+        },
+        {
+          "digest": "sha256:0b4bff5fcbc8df6daf8f647158628cdf9a8e7cb0b976879e21fcd9112494ca83",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.30"
+        },
+        {
+          "digest": "sha256:5069a1f6f6feb3cd1fca523a7bb42a07dd31a6a8515c132276bfa6f7d8961fb8",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.31"
+        },
+        {
+          "digest": "sha256:cf784e66be816e5b2acee23b37959e934d74e43c0f38a8b81b224e1ae178e13e",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.32"
+        },
+        {
+          "digest": "sha256:a9cea5fe8143eca8c325e9bb192f42c124756d93ab0246bb3c0d775d3997702b",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.33"
+        },
+        {
+          "digest": "sha256:e84543b77175300991faef7cc2baa32e0a56aec87ed0494d4ef70354b6560e26",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.34"
+        },
+        {
+          "digest": "sha256:e658399bea04e480fdc276a119b87ca6438caf7ddc31681cc68fa0f0871eb5c0",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.35"
+        },
+        {
+          "digest": "sha256:079bb56d6b3d0bdc14d9f28e195ae3a645b1192afbf2e436a6bf8450c270118c",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.36"
+        },
+        {
+          "digest": "sha256:923d34941a231531d6dbe3df52ece51a993efc9acf72780d30c92177cf96a0ad",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-hub",
+          "tag": "0.3.37"
+        },
+        {
+          "digest": "sha256:c021dab0279281f4ae47904f8430c8a2eca4c795c985829d36a6988b25693281",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.0"
+        },
+        {
+          "digest": "sha256:5be1a5a486f09a47bf731e22aa18a214c410fde71d403e413ae5de138308293b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.1"
+        },
+        {
+          "digest": "sha256:39dab95cd9658e9539a823155be7ad80f21204d43176a45585c524942fbcd564",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.2"
+        },
+        {
+          "digest": "sha256:6c47fc38abb2939581cc3da498c1da8af0c9fa8152bed44fe7fc3fe5c1d1edb5",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.3"
+        },
+        {
+          "digest": "sha256:f0eae5126bff5d104a104626bea0511692fce7e07aafc33847da2fb83f231934",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.4"
+        },
+        {
+          "digest": "sha256:fb2c3e44d46552ceed87b69adf8314538a1f0b496ce7f90aa3d2059ad6a1f0fc",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.5"
+        },
+        {
+          "digest": "sha256:6f1a3664903eba9fcf263a6eaa5cf347c4c3d5c9dcd0ed2e29beca2488a0afc4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.6"
+        },
+        {
+          "digest": "sha256:b376a1500221afa3eab4fc7698de7ce29d8c2ac996aad9aba67849b506f66ff1",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.7"
+        },
+        {
+          "digest": "sha256:b9f7e3a4d087e0be32338224226913b1bd0d11b6e045de83a47219a979dcc4eb",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.2.8"
+        },
+        {
+          "digest": "sha256:5c1cd75347e42b81b850659616089246ee5cbe65549c680e06f7fa61a7763049",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.0"
+        },
+        {
+          "digest": "sha256:66867252c9a05180d73f9a280ce27d9898cf844aa01cb99a4e478f28b1bb0a55",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.1"
+        },
+        {
+          "digest": "sha256:d7ae1eefcc90ea194fe245c3c94d23279081466d0bc51b1d735dec9655e9761b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.2"
+        },
+        {
+          "digest": "sha256:cd43c2bbfb6a1e3e54ce00dc050121d5012cd8927bb8ed55b6379817a829a29f",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.3"
+        },
+        {
+          "digest": "sha256:9c3f26819be73d444d112bc7808ab6fa26f4142437abeca6138c8879ad39bbec",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.4"
+        },
+        {
+          "digest": "sha256:cf5711329dbad595c740bead8a1505b19b8e6ce3d4f4d9e3a48aa4b0d3096bfc",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.5"
+        },
+        {
+          "digest": "sha256:7e178a52c2a7bc524b794f49bdc044141edf10eb388f5a25ba22b39cb56c566d",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.6"
+        },
+        {
+          "digest": "sha256:40ae5de5fd8835f2dd431ca55018d1d63bfb870105ec0c024a9a65d4eda63cdd",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.7"
+        },
+        {
+          "digest": "sha256:9541bebb9b8ce17b4472b8649736992ee98ec0f8861d46d396a338a2a89a02a8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.8"
+        },
+        {
+          "digest": "sha256:5137f3ec8d775772834b911330ff8d910fe5376e453a964f4de40c11b526e3c9",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.9"
+        },
+        {
+          "digest": "sha256:a89452f08f19cff002566026d476d9ae6646dbeef4c74b21734c2584fde4107b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.10"
+        },
+        {
+          "digest": "sha256:882a2378a0c352ed87778bbe75d817bceb833f3b1ccb0666c743f5414bcebdbb",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.11"
+        },
+        {
+          "digest": "sha256:3daaa3f8962aab0c222e78a290b716a4f0e6cec4e26204b18ef2e55a97764894",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.12"
+        },
+        {
+          "digest": "sha256:77fe286382c739eaf2b479387c5facda169403c3a636d4e4e3a0ceed81d00394",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.13"
+        },
+        {
+          "digest": "sha256:31c18f94c3dc21bfe10a5ccac84b97a4a693ea5cee9efefdf9fd6c0f823bce31",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.14"
+        },
+        {
+          "digest": "sha256:229bfa000da5feb8935db850bb4388e1fe1cd36f0813f86844539168dbab68da",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.15"
+        },
+        {
+          "digest": "sha256:2a77338380a1082d3b4e09fdbced72c95f6867a2ad5689b33c5161f8e80cf579",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.16"
+        },
+        {
+          "digest": "sha256:736ceca79938f6837be6e0536608681aad691ae24a12a59f9e9b20a9c71aecab",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.17"
+        },
+        {
+          "digest": "sha256:fdbb2fbe6dcaf8899d66713f4b360775b492d62048bf641cade4d951c3458c58",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.18"
+        },
+        {
+          "digest": "sha256:073aab6b2c2247379ae589d073d37622d086a760b9c70c476fa6e56b38f8982d",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.19"
+        },
+        {
+          "digest": "sha256:1ec7164de71ff21a21575fa2822d7add0ac73158d5164302c508f1d787b2ada8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.20"
+        },
+        {
+          "digest": "sha256:ec7d043c8892612f39cac51392934913ac7835ac18dd40fa9b4621312b1be172",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.21"
+        },
+        {
+          "digest": "sha256:f008777c22d20e44b95486df52f6307c5809eb8e92a96cdcc79a08cc33bf9484",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.22"
+        },
+        {
+          "digest": "sha256:cfb150d285112824f5bc8d10432620544833027045ba350af2fb1ab83ff33aa4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.23"
+        },
+        {
+          "digest": "sha256:71c0e3100bac8c52006ae756ebecf5408fe0dd426fdb2d644cb280678a2ef124",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.24"
+        },
+        {
+          "digest": "sha256:43c9c89801afe04bbb97b89933606a086da34d5e9bb6507d1b89ef4653fc541b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-hub",
+          "tag": "0.3.25"
+        }
+      ]
+    },
+    {
+      "destination": "ghcr.io/pillars-infra/charts/among-clusters-headlamp",
+      "metadata": "artifacthub/helm/among-clusters-headlamp/artifacthub-repo.yml",
+      "metadataDigest": "sha256:61675a71a2e8a8ff24b7bebbfd5afa5d1ea2ee08d1fe66f291ea134943b1fbcb",
+      "name": "among-clusters-headlamp",
+      "repositoryID": "58cbe857-c115-412a-a523-724ed213f90e",
+      "versions": [
+        {
+          "digest": "sha256:2b3a06ddfdf9e5d76c748a886755409b29556a5252a2e179b7b10588cdddab76",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.29"
+        },
+        {
+          "digest": "sha256:1ec613195c5b10bc30e25c09fd683577ab8352b4a5e0c355c30c758d1ab86420",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.30"
+        },
+        {
+          "digest": "sha256:e5bc94f74c511e99c37bba6ee8084c87dfec1aa48ff97a6275bb2dc1a49508a6",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.31"
+        },
+        {
+          "digest": "sha256:c73c7295db7e1063e7f348a91c25d506cef78d14a432a120cf19532733f60b76",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.32"
+        },
+        {
+          "digest": "sha256:31bd3092c8a877509c1666a627dcd3aecff289752d4548e9cf316d8aa773cabe",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.33"
+        },
+        {
+          "digest": "sha256:f71216f4bfccf67d0a3e8ff1acdf2b70abc12425bcf588861b0bbe7c2a971ff8",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.34"
+        },
+        {
+          "digest": "sha256:33bcf3f0cdcbb2ba67233ff03919d2c784fd51a3f6ed0057e3fdedeaceed5b16",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.35"
+        },
+        {
+          "digest": "sha256:08d09334b9b703f35c1b67e01bf019e5bbb659ac493cbc4c336f6602ba95f575",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.36"
+        },
+        {
+          "digest": "sha256:433d83ec9dae1ea6bad13075b541d650389dcaffc0580572e78eabbeb74116e3",
+          "source": "ghcr.io/among-clusters/charts/among-clusters-headlamp",
+          "tag": "0.3.37"
+        },
+        {
+          "digest": "sha256:d8ccfb7da6da6f43b439376b1c2c1ba25b9bd4615964f10829c8f073fa6428dc",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.0"
+        },
+        {
+          "digest": "sha256:ca151d876ae43da9f182d37f3b23793effbd68d3e9d710265d8fe93983973013",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.1"
+        },
+        {
+          "digest": "sha256:4e5c7e171384426fdc5e65ee864464ea5edd094be7a87d477bdada12e151e1c6",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.2"
+        },
+        {
+          "digest": "sha256:49c70ba1c667425f384a3b749bbf8eec66e01b2aa61547b0bd531f5041244f12",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.3"
+        },
+        {
+          "digest": "sha256:5350801fce77d840a81d81940711a321aa227ca9edb0190b6a9cd7d42be80ff9",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.4"
+        },
+        {
+          "digest": "sha256:e168f911e862abe235b1b89a812c63c95813c160495a31ccad6132aff9cb74d2",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.6"
+        },
+        {
+          "digest": "sha256:20833a6d5f1fb07e8a7c2ccda879b4e777a09aeb5e2dfe5254217f41de8a679c",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.7"
+        },
+        {
+          "digest": "sha256:75c80e600d34b6627199c9eda15f16f578f0fd9c77cbe39f0362bad0f8811228",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.2.8"
+        },
+        {
+          "digest": "sha256:c2d00cd59fb9d8707a2a3b9f9a0fa78722946dcfa39853aa347bb01fb5096114",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.0"
+        },
+        {
+          "digest": "sha256:13ad56de46d9669853c15a2ad2c48af28f9a5772d7b97e20b5ed566986348b21",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.1"
+        },
+        {
+          "digest": "sha256:cd33bc5e823237a6e1e150dc3c9a0babf765bd0ff2ed2ba57cc2112827b49b46",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.2"
+        },
+        {
+          "digest": "sha256:4ff62e2addc5f02eb30c4b9b9c61bb1c1fad53cdded30612225337e97fadff84",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.3"
+        },
+        {
+          "digest": "sha256:fed652a665dd6fff060ef7c3d9beb22ed2f09240f295fb96f1404d4764643d23",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.4"
+        },
+        {
+          "digest": "sha256:1bf9ffd7a2b6e193f3be6f72c5e45c93a083d4b800284a6ad6f3a6c25e8fc4b8",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.5"
+        },
+        {
+          "digest": "sha256:70d6f1bd1d50f2c432e4a1cf7d4e59fbee7aa7bc99a738c326ab3498eee398f1",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.6"
+        },
+        {
+          "digest": "sha256:93356f90e9302336b0562081f4ee3ab85990376fd6d033fe16a4f4a69127f4e6",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.7"
+        },
+        {
+          "digest": "sha256:664d40328fd3c3948c455e2a3e4eb3a53ba15171911d7c0f09c4f96df33900e6",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.8"
+        },
+        {
+          "digest": "sha256:bf4b7dc592e08d105a3de4c0775395947258833dbe0b14b45985acd13978f0ed",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.9"
+        },
+        {
+          "digest": "sha256:eb55d28e4757adf0e298709eb176482d6630f970524739d21ed4a7980601cd86",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.10"
+        },
+        {
+          "digest": "sha256:4d8dde11b20156847c57cfeda9bd0df4722f1899ad35da1d44f4643f08603c09",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.11"
+        },
+        {
+          "digest": "sha256:d2557098face146c590d7a2bf14d4c7fbd38e2e16e7020bc9af6e126cd84d925",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.12"
+        },
+        {
+          "digest": "sha256:1deab841e1ce7884bac95d911cfef1c3a6c874241fcd92f58c948a9bdddfb256",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.13"
+        },
+        {
+          "digest": "sha256:72379261f0a48145b878f68c08c227f2ab8aa4936ff062947cf30dc52e4526a9",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.14"
+        },
+        {
+          "digest": "sha256:37a0808da183f6cbc9aaa1adeb5d09fab1b995089cc0dd98791757a640bc1fd4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.15"
+        },
+        {
+          "digest": "sha256:68d90e472b61c6c63ee9126c9d9ed493b28325efd461a19c0ac6746c1694d32b",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.16"
+        },
+        {
+          "digest": "sha256:250af563a2971c76d3c2fb1f2ebcb4d10fe7abcdffd078b41190c5c7108c439e",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.17"
+        },
+        {
+          "digest": "sha256:3a16805eb481e6f79e40e77acb86fec6050c956d46781ff6f53af1af807c70cc",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.18"
+        },
+        {
+          "digest": "sha256:fc5cfe5835d1ffc4ed1115640bfd0ed9c26d96debe673bdb08e9ea2cad25d6ec",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.19"
+        },
+        {
+          "digest": "sha256:615782db252e515a4d177715eeb5c87f888c695e04a14cf6964c43eb6bb41110",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.20"
+        },
+        {
+          "digest": "sha256:99f6b2846c47f60b414d3b9c26474c6b0fbc2f054743937883634faa173e1703",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.21"
+        },
+        {
+          "digest": "sha256:d94a18c284146066171380afe75078314cc27c4c30e6ce8e74975cb6269263c1",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.22"
+        },
+        {
+          "digest": "sha256:f1c78c0725bc0f65d86733bb7ae443f6c489582a9dc60b75b722f4ac08f38f23",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.23"
+        },
+        {
+          "digest": "sha256:5acf1f27e50669f49de22bfee859e3de3a3c9dfa3ed4bc46c803609a4c4c17e4",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.24"
+        },
+        {
+          "digest": "sha256:1c83ebc5aacef4855de076327dc944421097e60e2ad308fe4c3f7b1ab3d4c801",
+          "source": "ghcr.io/re8ch/charts/among-clusters-headlamp",
+          "tag": "0.3.25"
+        }
+      ]
+    }
+  ],
+  "product": "among",
+  "repository": "pillars-infra/among-clusters",
+  "version": 1
+}
