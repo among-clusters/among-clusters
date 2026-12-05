@@ -76,6 +76,11 @@ func TestCustomerGatewayPolicyBoundaries(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if o["kind"] == "Deployment" && o["metadata"].(map[string]any)["name"] == "among-clusters-agent" {
+			if o["spec"].(map[string]any)["strategy"].(map[string]any)["type"] != "Recreate" {
+				t.Fatal("identity Agent must have a single writer during upgrades")
+			}
+		}
 		if o["kind"] != "NetworkPolicy" {
 			continue
 		}

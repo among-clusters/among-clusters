@@ -14,7 +14,9 @@ certificate. The default publication path remains unchanged.
 Create tenant-scoped, short-lived invitations using the authenticated Hub API.
 Pass each invitation through an owner-created Secret; never put the invitation
 or admin token in Helm values, plans, logs or Git. Each Agent creates its own
-identity Secret. Exchange only public `bundle.pem` material through an
+identity Secret. The single-instance Agent uses Recreate updates to avoid
+overlapping signing-sequence writers; control renewal can pause during an
+upgrade. Exchange only public `bundle.pem` material through an
 authenticated owner channel and verify its digest against the registered
 ClusterIdentity. Install the remote public bundle as an existing Secret.
 

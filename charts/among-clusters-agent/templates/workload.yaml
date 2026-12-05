@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: among-clusters-agent}
 spec:
+  # The local identity sequence has one writer; never overlap Agent Pods.
+  strategy: {type: Recreate}
   replicas: 1
   selector: {matchLabels: {app.kubernetes.io/name: among-clusters-agent}}
   template:
