@@ -47,3 +47,19 @@ from new-stream export lease expiry: the Hub is outside the packet path, but
 dynamic export authorization still requires timely Hub-accepted renewals.
 Record failures, intervals and resource pressure privately. Single-node clusters
 do not establish multi-node or control-plane HA.
+
+## Existing Agent strategy migration
+
+Helm 4 server-side apply retains an older Deployment's default rollingUpdate
+fields when changing to Recreate. Before the first upgrade from that layout,
+run `operations/migrate-agent-strategy.py` with the customer's explicit
+kubeconfig/context, namespace, Helm release name and private receipt path.
+Its default is a Kubernetes server dry-run. Review the returned Deployment UID,
+then pass `--apply --expected-uid <prepared UID>`. The migration verifies Helm
+ownership and fences the atomic merge patch by UID and resourceVersion; it
+changes only the strategy and never replaces the identity Secret. Run the
+pinned chart upgrade afterward. The script is idempotent for Recreate.
+
+Helm's API-connected dry-run is not a Kubernetes admission dry-run for every
+object. The independent API-server CI exercises both CRD admission and this
+existing-Deployment migration; live acceptance still remains required.

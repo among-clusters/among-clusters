@@ -57,6 +57,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: azure/setup-kubectl@c0c8b32d33a5244f1e5947304550403b63930415
         with: {version: v1.36.4}
+      - uses: actions/setup-go@v5
+        with: {go-version: "1.25.x", cache: true}
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4
+        with: {version: v4.2.3}
       - name: Create disposable API server
         run: |
           curl --fail --silent --show-error --location https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64 -o "$RUNNER_TEMP/kind"
@@ -72,6 +76,11 @@ jobs:
           if kubectl create --dry-run=server -f "$RUNNER_TEMP/invalid-kind.json"; then exit 1; fi
           jq 'del(.spec.publicKeyFingerprint)' internal/telemetry/testdata/customer-externalasset.json > "$RUNNER_TEMP/invalid-required.json"
           if kubectl create --dry-run=server -f "$RUNNER_TEMP/invalid-required.json"; then exit 1; fi
+      - name: Exercise Agent strategy migration against API defaults
+        env:
+          AMONG_CUSTOMER_TEST_KUBECONFIG: /home/runner/.kube/config
+          AMONG_CUSTOMER_TEST_CONTEXT: kind-peering-schema
+        run: go test ./internal/telemetry -run TestCustomerAgentStrategyUpgradeOnAPIServer -count=1
       - name: Remove disposable API server
         if: always()
         run: if test -x "$RUNNER_TEMP/kind"; then "$RUNNER_TEMP/kind" delete cluster --name peering-schema; fi
