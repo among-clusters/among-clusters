@@ -41,3 +41,8 @@ Live acceptance on two independent customer clusters exercised preview, invalid
 input, missing/wrong target identities, TTL adoption by the Hub, withdrawal with
 local/reverse Service continuity, and restoration of both directions. Raw
 receipts and failure/recovery observations are retained privately.
+
+Resource names and namespaces are validated as Kubernetes DNS names before any
+subprocess runs. Option-like names and path traversal are rejected; explicit
+kubeconfig/context values use equals-form kubectl flags to preserve their value
+boundaries. Numeric-leading Service labels are passed to server validation.

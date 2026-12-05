@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -27,9 +28,19 @@ def parser():
     edit.add_argument('--expected-service-uid')
     return p
 
+def dns_label(value, field):
+    # DNS1123 allows numeric-leading Services on relaxed-name clusters while
+    # remaining safe as a kubectl positional resource name on every cluster.
+    if not isinstance(value, str) or len(value) > 63 or not re.fullmatch(r'[a-z0-9](?:[-a-z0-9]*[a-z0-9])?', value):
+        raise ValueError(field + ' must be a Kubernetes DNS label (1-63 lowercase letters, digits or hyphens)')
+
+
 def run(a):
+    dns_label(a.namespace, 'namespace')
+    if a.command == 'export':
+        dns_label(a.service, 'Service name')
     def kube(*args):
-        r = subprocess.run(['kubectl', '--kubeconfig', a.kubeconfig, '--context', a.context, '--request-timeout=20s', *args], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(['kubectl', '--kubeconfig=' + a.kubeconfig, '--context=' + a.context, '--request-timeout=20s', *args], capture_output=True, text=True, timeout=30)
         if r.returncode:
             raise ValueError(r.stderr.strip() or 'kubectl failed')
         return json.loads(r.stdout)
