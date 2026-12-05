@@ -171,3 +171,11 @@ half-close/drain behavior; no established business stream is forcibly terminated
 and no operation or stream payload is automatically replayed. Strong active-stream
 revocation would require a separately reviewed lifecycle policy. Unrelated peer
 session heartbeats continue when a service export is withdrawn.
+
+## Daily owner operations
+
+The customer-owned [`amongctl` CLI](docs/customer-cli.md) inspects Services or
+Hub peer/link/export resources and adjusts Service advertisement or lease TTL.
+It uses an explicit customer kubeconfig/context, previews edits on the API
+server and fences applies by cluster/Service identity. It requires neither
+service-backend nor a Hub administrator token.
