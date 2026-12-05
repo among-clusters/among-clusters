@@ -1,0 +1,111 @@
+name: Publish exact Helm archives to Pages
+on:
+  pull_request:
+    paths:
+      - .github/workflows/helm-pages.yaml
+      - operations/artifacthub/build_http_channel.py
+      - scripts/update_helm_pages.py
+      - operations/artifacthub/test_helm_pages.py
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [reviewed-history, append-release]
+        default: reviewed-history
+        required: true
+        description: Mirror reviewed history or append an already published OCI release
+      expected_plan_digest:
+        type: string
+        required: true
+        description: Accepted SHA-256 of the historical mirror plan
+      chart:
+        type: choice
+        options: [among-clusters, among-clusters-agent, among-clusters-hub, among-clusters-headlamp]
+        default: among-clusters-agent
+        required: true
+      version:
+        type: string
+        required: false
+        description: Existing semantic version for append-release
+      expected_manifest_digest:
+        type: string
+        required: false
+        description: Accepted OCI manifest digest for append-release
+  workflow_call:
+    inputs:
+      mode: {type: string, default: append-release}
+      expected_plan_digest: {type: string, required: true}
+      chart: {type: string, default: among-clusters-agent}
+      version: {type: string, required: false}
+      expected_manifest_digest: {type: string, required: false}
+permissions:
+  contents: read
+concurrency:
+  group: helm-pages
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with: {persist-credentials: false}
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with: {version: v4.2.3}
+      - run: python3 -m unittest discover -s operations/artifacthub -p 'test_helm_pages.py' -v
+  build:
+    if: github.event_name != 'pull_request' && github.repository == 'pillars-infra/among-clusters'
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    env:
+      MODE: ${{ inputs.mode }}
+      EXPECTED_PLAN_DIGEST: ${{ inputs.expected_plan_digest }}
+      CHART: ${{ inputs.chart }}
+      VERSION: ${{ inputs.version }}
+      EXPECTED_MANIFEST_DIGEST: ${{ inputs.expected_manifest_digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with: {persist-credentials: false}
+      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        with: {version: v4.2.3}
+      - name: Build complete index from unchanged released archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=()
+          case "$MODE" in
+            reviewed-history) ;;
+            append-release) flags+=(--version "$VERSION" --expected-manifest-digest "$EXPECTED_MANIFEST_DIGEST") ;;
+            *) exit 2 ;;
+          esac
+          python3 operations/artifacthub/build_http_channel.py --product among --chart "$CHART" --mode "$MODE" \
+            --plan operations/artifacthub/mirror-plan.json --expected-plan-digest "$EXPECTED_PLAN_DIGEST" \
+            --pages _helm-pages --receipt "$RUNNER_TEMP/helm-pages-receipt.json" "${flags[@]}"
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with: {path: _helm-pages}
+      - name: Preserve public archive readback receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: helm-pages-receipt
+          path: ${{ runner.temp }}/helm-pages-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
+  deploy:
+    if: github.event_name != 'pull_request' && github.repository == 'pillars-infra/among-clusters'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy complete Helm HTTP repository
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
