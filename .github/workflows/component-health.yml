@@ -1,0 +1,58 @@
+name: Component-owned health snapshot
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 5 * * *'
+  push:
+    branches: [main, codex/component-owned-status-20261206]
+    paths: ['delivery/status/**', '.github/workflows/component-health.yml']
+  pull_request:
+    paths: ['delivery/status/**', '.github/workflows/component-health.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fixed QA tooling and negative-scope tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/health-env"
+          "$RUNNER_TEMP/health-env/bin/pip" install -r delivery/status/requirements.lock
+          "$RUNNER_TEMP/health-env/bin/python" -m unittest discover -s delivery/status -p 'test_*.py'
+      - name: Native API behavior suite (not liveAPI)
+        run: |
+          rustup toolchain install 1.93.1 --profile minimal
+          python3 delivery/status/run_contract.py health-contract.json
+      - name: Run independently scoped checks
+        if: always()
+        env:
+          COMPONENT_CONTRACT_REPORT: health-contract.json
+          COMPONENT_LIVE_API_URL: ${{ github.event_name != 'pull_request' && secrets.COMPONENT_LIVE_API_URL || '' }}
+          COMPONENT_LIVE_API_TOKEN: ${{ github.event_name != 'pull_request' && secrets.COMPONENT_LIVE_API_TOKEN || '' }}
+          COMPONENT_LIVE_API_CA: ${{ github.event_name != 'pull_request' && secrets.COMPONENT_LIVE_API_CA || '' }}
+        run: |
+          if test -n "$COMPONENT_LIVE_API_CA"; then
+            umask 077
+            printf '%s' "$COMPONENT_LIVE_API_CA" > "$RUNNER_TEMP/customer-api-ca.pem"
+            export COMPONENT_LIVE_API_CA_FILE="$RUNNER_TEMP/customer-api-ca.pem"
+          fi
+          export PATH="$RUNNER_TEMP/health-env/bin:$PATH"
+          python delivery/status/check.py --output health-report --evidence-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: component-health
+          path: health-report/
+          if-no-files-found: error
+      - name: Preserve workflow failure evidence
+        if: failure()
+        run: |
+          python3 -c 'import json,os; print(json.dumps({"apiVersion":"delivery.re8ch.com/workflow-failure/v1alpha1","outcome":"failed","runId":os.environ["GITHUB_RUN_ID"],"job":os.environ["GITHUB_JOB"],"health":{"status":"unknown","reason":"health builder/check failed; read individual scoped report"}}))' > "$RUNNER_TEMP/workflow-failure.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: failure()
+        with:
+          name: workflow-failure-health-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/workflow-failure.json
+          if-no-files-found: error

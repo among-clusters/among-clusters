@@ -1,0 +1,11 @@
+{
+  "id": "among",
+  "repository": "pillars-infra/among-clusters",
+  "releaseTag": "api-v0.1.0-candidate.1",
+  "sourceCommit": "4ca92215f3ca3d39515e4f4ce8f8af82328ae4c7",
+  "manifestSHA256": "0b00f468ea01a47e0627b9763c79d46aacc8d732c12e2687cf1046ad04465125",
+  "cli": "among",
+  "schemaPath": "api/openapi.yaml",
+  "artifactHubAPI": null,
+  "crateManifest": "api-service/Cargo.toml"
+}
