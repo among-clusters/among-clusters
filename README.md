@@ -179,3 +179,17 @@ Hub peer/link/export resources and adjusts Service advertisement or lease TTL.
 It uses an explicit customer kubeconfig/context, previews edits on the API
 server and fences applies by cluster/Service identity. It requires neither
 service-backend nor a Hub administrator token.
+
+## Independent API and artifacts
+
+[Released native API, CLI and Helm charts](https://github.com/pillars-infra/among-clusters/releases/tag/api-v0.1.0-candidate.1) · [OpenAPI JSON](https://github.com/pillars-infra/among-clusters/releases/download/api-v0.1.0-candidate.1/openapi.json)
+
+![Artifact/schema/source checks](https://github.com/pillars-infra/among-clusters/actions/workflows/component-health.yml/badge.svg)
+
+This workflow badge covers scoped artifact integrity, document and source behavior
+checks; it is not a deployed API availability badge. See
+[delivery/status/README.md](delivery/status/README.md) and the run's JSON for exact
+source, dates and coverage. Customer live API configuration is optional and absent
+configuration remains unknown; Artifact Hub/OCI availability is a separate check.
+Scalar documentation is embedded at the running API's /docs, not a claimed hosted
+public playground. Network integration consumes these immutable owner artifacts.
