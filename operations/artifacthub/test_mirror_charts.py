@@ -37,6 +37,12 @@ class MirrorBoundaryTest(unittest.TestCase):
                       'versions': [{'tag': '1.0.0-rc.18', 'source': 'ghcr.io/advanced-fabrics/charts/advanced-fabric', 'digest': mirror.sha(self.registry.manifest)}]}
         self.plan = {'version': 1, 'product': 'advfab', 'repository': 'pillars-infra/advanced-fabrics-core', 'charts': [self.chart]}
 
+    def test_registry_rejects_unreviewed_or_ambiguous_urls_before_network(self):
+        registry = mirror.Registry()
+        for value in ('https://ghcr.io/elsewhere', 'ghcr.io/another/charts/advanced-fabric', 'ghcr.io/../another', 'ghcr.io/pillars-infra/charts/advanced-fabric?host=evil'):
+            with self.assertRaisesRegex(ValueError, 'exact reviewed'):
+                registry.get(value, '/manifests/1.0.0')
+
     def test_only_missing_destination_is_planned_for_copy_and_identical_replays(self):
         self.assertEqual(mirror.preflight(self.plan, self.registry)[0]['action'], 'copy')
         self.registry.destination = self.registry.manifest

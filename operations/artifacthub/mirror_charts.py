@@ -23,6 +23,11 @@ POLICIES = {
         'among-clusters-headlamp': '58cbe857-c115-412a-a523-724ed213f90e'}),
     'advfab': ('pillars-infra/advanced-fabrics-core', {
         'advanced-fabric': '0d5740c9-fae5-48d1-863d-69f7da0820fd'})}
+ALLOWED_REPOSITORIES = {
+    'ghcr.io/' + owner + '/charts/' + name
+    for product, (_, names) in POLICIES.items() for name in names
+    for owner in (('advanced-fabrics', 'pillars-infra') if product == 'advfab' else ('re8ch', 'among-clusters', 'pillars-infra'))
+}
 HELM_CONFIG = 'application/vnd.cncf.helm.config.v1+json'
 HELM_LAYER = 'application/vnd.cncf.helm.chart.content.v1.tar+gzip'
 METADATA_LAYER = 'application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml'
@@ -72,9 +77,9 @@ class Registry:
         self.lock = threading.Lock()
 
     def get(self, repository, path, *, destination=False):
-        if not repository.startswith('ghcr.io/'):
-            raise ValueError('only reviewed GHCR repositories are supported')
-        repo = repository.removeprefix('ghcr.io/')
+        if repository not in ALLOWED_REPOSITORIES:
+            raise ValueError('only exact reviewed GHCR repositories are supported')
+        repo = repository.partition('/')[2]
         cache_key = (repo, destination)
         with self.lock:
             token = self.tokens.get(cache_key)
