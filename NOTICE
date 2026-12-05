@@ -1,0 +1,15 @@
+AmongClusters
+
+Original AmongClusters software is licensed under the Apache License, Version 2.0.
+See LICENSE. Existing upstream copyright and attribution notices remain intact.
+
+The runtime includes Go and third-party Go modules. Their licenses and any
+module-root attribution notices are copied without modification by the build
+into /usr/share/licenses/among-clusters/third-party/, with module versions and
+file hashes in manifest.json. These components retain their respective licenses;
+the AmongClusters Apache license does not replace them.
+
+The separate UI/plugin and optional API documentation assets retain their own
+upstream notices. When Scalar assets are included, api/docs/SCALAR-LICENSE and
+vendor-manifest.json identify the bundled MIT-licensed upstream distribution.
+This Go runtime notice bundle does not claim to inventory npm or Rust artifacts.

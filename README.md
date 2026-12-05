@@ -171,3 +171,11 @@ half-close/drain behavior; no established business stream is forcibly terminated
 and no operation or stream payload is automatically replayed. Strong active-stream
 revocation would require a separately reviewed lifecycle policy. Unrelated peer
 session heartbeats continue when a service export is withdrawn.
+
+## License
+
+Original AmongClusters code is licensed under [Apache-2.0](LICENSE). Upstream
+components retain their own licenses; see [NOTICE](NOTICE). Runtime builds copy
+license/notice text for the exact linked Go module set and Go toolchain into the
+image, with versions and SHA256 records. Separate npm/Rust artifacts keep their
+own attribution files; the runtime collector does not assert coverage for them.
