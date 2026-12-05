@@ -1,0 +1,23 @@
+[package]
+name = "among-product-api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+strip = true
+lto = true
+
+[[bin]]
+name = "among-api"
+path = "src/main.rs"
+
+[[bin]]
+name = "among-http"
+path = "src/bin/among-http.rs"
