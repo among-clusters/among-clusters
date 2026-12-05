@@ -1,3 +1,7 @@
+#[path = "../../delivery/kube_tls.rs"]
+mod kube_tls;
+#[path = "../../delivery/tls.rs"]
+mod product_tls;
 use axum::{
     extract::{Path, Request, State},
     http::{HeaderMap, StatusCode},
@@ -27,7 +31,7 @@ impl IntoResponse for Failure {
     }
 }
 struct App {
-    client: reqwest::Client,
+    client: kube_tls::Client,
     kube: String,
     sa_file: String,
     auth_file: String,
@@ -107,6 +111,8 @@ impl App {
             .map_err(|_| fail(503, "service identity unavailable"))?;
         let mut request = self
             .client
+            .get()
+            .map_err(|_| fail(503, "cluster trust unavailable"))?
             .request(method, self.kube.clone() + path)
             .bearer_auth(token.trim());
         if let Some(body) = body {
@@ -493,12 +499,8 @@ async fn scalar() -> impl IntoResponse {
 #[tokio::main]
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let need = |k: &str| env::var(k).map_err(|_| format!("{k} is required"));
-    let ca = std::fs::read(need("PRODUCT_KUBE_CA_FILE")?)?;
-    let client = reqwest::Client::builder()
-        .add_root_certificate(reqwest::Certificate::from_pem(&ca)?)
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(std::time::Duration::from_secs(20))
-        .build()?;
+    let client =
+        kube_tls::Client::new(need("PRODUCT_KUBE_CA_FILE")?).map_err(std::io::Error::other)?;
     let kube = need("PRODUCT_KUBE_URL")?;
     let u = reqwest::Url::parse(&kube)?;
     if u.scheme() != "https"
@@ -529,7 +531,11 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let services = targets("PRODUCT_ALLOWED_SERVICES")?;
     let peers = targets("PRODUCT_ALLOWED_PEERS")?;
     let policies = targets("PRODUCT_ALLOWED_POLICIES")?;
-    if services.is_empty() && peers.is_empty() && policies.is_empty() {
+    if services.is_empty()
+        && peers.is_empty()
+        && policies.is_empty()
+        && env::var("PRODUCT_ALLOW_EMPTY_TARGETS").as_deref() != Ok("true")
+    {
         return Err("at least one owner target is required".into());
     }
     let app = Arc::new(App {
@@ -567,9 +573,14 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .route("/docs/assets/scalar-1.87.0.js", get(scalar))
         .with_state(app);
     let listen = env::var("PRODUCT_LISTEN").unwrap_or("127.0.0.1:17882".into());
-    let listener = tokio::net::TcpListener::bind(&listen).await?;
-    println!("Among product API listening on {listen}; external TLS belongs to deployment");
-    axum::serve(listener, router).await?;
+    product_tls::serve(
+        &listen,
+        env::var("PRODUCT_TLS_CERT_FILE").ok(),
+        env::var("PRODUCT_TLS_KEY_FILE").ok(),
+        router,
+    )
+    .await
+    .map_err(std::io::Error::other)?;
     Ok(())
 }
 #[cfg(test)]

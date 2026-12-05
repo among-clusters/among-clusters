@@ -19,6 +19,7 @@ gateway:
 certificate:
   issuer: re8ch-cloudflare-dns01
 publication:
+  enabled: true
   bootstrapTarget: ""
   selectedEdge: ""
 ciliumPolicy:
@@ -34,3 +35,13 @@ sentry:
   dsnSecretRef: {name: "", key: dsn}
   release: ""
   environment: ""
+
+# Direct customer TLS avoids a Gateway/cert-manager dependency.
+tls:
+  existingSecret: ""
+service:
+  type: ClusterIP
+  port: 80
+  nodePort: 0
+networkPolicy:
+  enabled: true

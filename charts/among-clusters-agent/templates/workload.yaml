@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: among-clusters-agent}
 spec:
+  # The local identity sequence must have only one writer during updates.
+  strategy: {type: Recreate, rollingUpdate: null}
   replicas: 1
   selector: {matchLabels: {app.kubernetes.io/name: among-clusters-agent}}
   template:
@@ -15,7 +17,7 @@ spec:
       {{- with .Values.hostAliases }}
       hostAliases: {{- toYaml . | nindent 8 }}
       {{- end }}
-      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: agent
           image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
@@ -24,6 +26,9 @@ spec:
             - {name: CLUSTER_ID, value: "{{ .Values.clusterID }}"}
             - {name: TENANT, value: "{{ .Values.tenant }}"}
             - {name: TRUST_DOMAIN, value: "{{ .Values.trustDomain }}"}
+            {{- if .Values.hubTLS.caSecret }}
+            - {name: HUB_CA_FILE, value: /hub-ca/ca.crt}
+            {{- end }}
             - {name: HUB_ENDPOINT, value: "{{ .Values.hubEndpoint }}"}
             - {name: SYNC_INTERVAL, value: {{ .Values.syncInterval | quote }}}
             - {name: IDENTITY_SECRET, value: "{{ .Values.identitySecret }}"}
@@ -44,11 +49,18 @@ spec:
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources: {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            {{- if .Values.hubTLS.caSecret }}
+            - {name: hub-ca, mountPath: /hub-ca, readOnly: true}
+            {{- end }}
             - {name: kubernetes-api, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
           {{- if .Values.gateway.peerBundleSecret }}
             - {name: peer-bundles, mountPath: /peer-bundles, readOnly: true}
           {{- end }}
       volumes:
+        {{- if .Values.hubTLS.caSecret }}
+        - name: hub-ca
+          secret: {secretName: {{ .Values.hubTLS.caSecret }}, defaultMode: 0440, items: [{key: ca.crt, path: ca.crt}]}
+        {{- end }}
         - name: kubernetes-api
           projected:
             sources:

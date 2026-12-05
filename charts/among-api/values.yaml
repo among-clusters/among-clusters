@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "image": {
+    "repository": "ghcr.io/pillars-infra/among-clusters-api",
+    "digest": "",
+    "pullPolicy": "IfNotPresent"
+  },
+  "auth": {
+    "existingSecret": "",
+    "key": "token"
+  },
+  "tls": {
+    "existingSecret": ""
+  },
+  "service": {
+    "type": "ClusterIP",
+    "port": 8443,
+    "nodePort": null
+  },
+  "target": {
+    "serviceNamespace": "among-clusters",
+    "services": [],
+    "peers": [],
+    "policies": [],
+    "allowEmpty": false
+  },
+  "resources": {
+    "requests": {
+      "cpu": "25m",
+      "memory": "48Mi"
+    },
+    "limits": {
+      "cpu": "500m",
+      "memory": "128Mi"
+    }
+  },
+  "serviceAccount": {
+    "create": true,
+    "name": ""
+  },
+  "imagePullSecrets": []
+}

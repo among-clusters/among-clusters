@@ -6,8 +6,8 @@ info:
     plane remains. Contract declarations are distinct from implementation and business
     acceptance.
 servers:
-- url: http://127.0.0.1:17882
-  description: Isolated validation only; externally deployed endpoints require HTTPS
+- url: /
+  description: Current API origin; non-loopback listeners require native HTTPS
 security:
 - bearerAuth: []
 paths:
