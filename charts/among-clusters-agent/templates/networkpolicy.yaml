@@ -41,7 +41,8 @@ spec:
     - ports: [{protocol: UDP, port: {{ .Values.gateway.listener.port }}}]
     {{- end }}
     {{- if gt (len .Values.gateway.imports) 0 }}
-    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: credential-broker}}}]
+    - from:
+        {{- toYaml .Values.gateway.importsAllowedFrom | nindent 8 }}
       ports:
         {{- range .Values.gateway.imports }}
         - {protocol: TCP, port: {{ .port }}}
@@ -52,5 +53,8 @@ spec:
       ports: [{protocol: UDP, port: {{ .Values.gateway.listener.port }}}, {protocol: TCP, port: 443}, {protocol: TCP, port: 6443}]
     - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
       ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}, {protocol: TCP, port: 443}]
+    {{- with .Values.gateway.exportEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 {{- end }}
 {{- end }}

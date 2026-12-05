@@ -1,0 +1,47 @@
+# Customer-owned peering acceptance
+
+The Hub and each owner Agent use their own Kubernetes identity and artifact
+storage. No service-backend deployment or managed Kubernetes access grant is
+required for Service peering. Keep `managedAccess.enabled=false` unless a
+separately reviewed managed-access workflow is intended.
+
+Set `publication.enabled=false` on the Hub when an operator-owned HTTPS ingress
+exposes `among-clusters-hub:80`. This omits the built-in Certificate, HTTPRoute
+and DNS-only Ingress without disabling the Hub. Supply an explicit hostname,
+existing admin-token Secret, pinned image digest and an ingress with a trusted
+certificate. The default publication path remains unchanged.
+
+Create tenant-scoped, short-lived invitations using the authenticated Hub API.
+Pass each invitation through an owner-created Secret; never put the invitation
+or admin token in Helm values, plans, logs or Git. Each Agent creates its own
+identity Secret. Exchange only public `bundle.pem` material through an
+authenticated owner channel and verify its digest against the registered
+ClusterIdentity. Install the remote public bundle as an existing Secret.
+
+Declare a Peer and a narrowly scoped PeerPolicy. Both Agents must send signed
+bundle confirmations before the Peer becomes Ready. Configure exact
+`gateway.peerIdentities`, public QUIC endpoints and optional persistent sessions.
+Do not manually write healthy status fields. The Gateway has no Kubernetes
+service-account token and must authenticate the exact remote SPIFFE identity.
+
+For non-broker consumers, set `gateway.importsAllowedFrom` to reviewed native
+NetworkPolicy peers. Its default remains the credential-broker namespace.
+`gateway.exportEgress` accepts additional native egress rules for reviewed local
+Service backends; an HTTP export on port 8080 requires an explicit matching
+rule. Do not disable NetworkPolicy to make a test pass. Ports opened for test
+imports must remain limited to their intended consumers.
+
+A public `hostPort` requires working CNI support. With Cilium and
+`kubeProxyReplacement=false`, install the distribution's pinned portmap plugin
+in the CNI binary search path and use `cni.chainingMode=portmap`. Recreate the
+Gateway Pods after changing the CNI chain. Confirm actual QUIC traffic; a
+Running Pod or a declared hostPort does not establish public reachability.
+
+Acceptance must include independent cluster UIDs and trust roots, actual HTTP
+consumers in both directions, incorrect identity and non-exported Service
+rejection, local Service continuity during a real transport interruption, and
+recovery. Also stop the Hub long enough to distinguish existing-stream draining
+from new-stream export lease expiry: the Hub is outside the packet path, but
+dynamic export authorization still requires timely Hub-accepted renewals.
+Record failures, intervals and resource pressure privately. Single-node clusters
+do not establish multi-node or control-plane HA.
