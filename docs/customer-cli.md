@@ -1,9 +1,9 @@
 # Owner CLI
 
-`cli/amongctl.py` is a Python 3 CLI using the customer's installed `kubectl`.
+`amongctl` is the Rust owner CLI in `cli/rust`, using the customer's installed `kubectl`.
 It reads an explicit kubeconfig, context and namespace. It does not require a
 RE8CH account, service-backend, Hub admin token or managed-access grant.
-Install the reviewed script as `amongctl` on the owner's workstation or runner.
+Build with `cargo build --release --locked` in `cli/rust` and install the reviewed binary as `amongctl` on the owner's workstation or runner.
 It inherits only that identity's Kubernetes permissions; no role is created.
 
 ```sh
@@ -46,3 +46,41 @@ Resource names and namespaces are validated as Kubernetes DNS names before any
 subprocess runs. Option-like names and path traversal are rejected; explicit
 kubeconfig/context values use equals-form kubectl flags to preserve their value
 boundaries. Numeric-leading Service labels are passed to server validation.
+
+The primary runtime is the Rust single binary in `cli/rust`; see its build and
+platform contract in [the native CLI guide](../cli/rust/README.md). Python scripts
+remain reference/acceptance tools. `kubectl` is still required.
+
+## Peer and policy daily controls
+
+Select the existing Hub cluster context and owner namespace. These commands edit
+one existing resource; they do not create peers, confirmations, identities, trust
+roots or policies. Defaults perform real API-server dry-run.
+
+```sh
+amongctl --kubeconfig owner.yaml --context hub --namespace peering \
+  peer suspend customer-peer
+amongctl --kubeconfig owner.yaml --context hub --namespace peering \
+  peer suspend customer-peer --apply \
+  --expected-cluster-uid '<preview clusterUID>' \
+  --expected-peer-uid '<preview peerUID>' \
+  --expected-resource-version '<preview resourceVersion>'
+# Repeat preview/apply with `peer resume customer-peer` to restore.
+amongctl --kubeconfig owner.yaml --context hub --namespace peering \
+  policy customer-policy --max-advertisements 2
+# Apply requires --expected-cluster-uid, --expected-policy-uid, and exact RV.
+```
+
+The atomic patch includes accepted UID and resourceVersion and changes only
+`suspended` or `maxAdvertisements`. Wrong identity, stale version and API conflict
+fail without force or retry. Review a fresh preview when a controller has advanced
+resourceVersion. Peer suspension removes authorization after projection; transport
+links may stay connected. New stream rejection and restoration were verified
+bidirectionally with local Services continuing. Existing long-lived streams were
+not tested.
+
+Quota zero denies new advertisement snapshots; it does not mean unlimited.
+Existing advertisements remain usable until their normal lease expires. Live
+acceptance verified failed snapshot renewal, eventual cross-cluster rejection,
+local continuity and recovery after restoring quota, with identity Secret UIDs
+and bundle digests unchanged. A metadata receipt alone does not prove recovery.
