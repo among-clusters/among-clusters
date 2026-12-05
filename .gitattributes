@@ -1,0 +1,3 @@
+
+# Exact upstream Scalar bytes; whitespace in generated JS literals is intentional.
+api/docs/scalar-1.87.0.js -diff -whitespace linguist-vendored=true

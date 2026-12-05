@@ -1,0 +1,577 @@
+openapi: 3.1.0
+info:
+  title: Pillars Among Product API
+  version: 0.1.0-candidate
+  description: Independent sovereign-peering management API; existing QUIC/mTLS data
+    plane remains. Contract declarations are distinct from implementation and business
+    acceptance.
+servers:
+- url: http://127.0.0.1:17882
+  description: Isolated validation only; externally deployed endpoints require HTTPS
+security:
+- bearerAuth: []
+paths:
+  /v1/status:
+    get:
+      summary: Get status
+      operationId: get_status
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Successful domain response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          links:
+            exportPreview:
+              operationId: create_plan
+              requestBody:
+                action: export.set
+                target: $response.body#/targets/0/id
+                parameters:
+                  ttlSeconds: 90
+        '400': &id001
+          description: Classified failure; never includes Kubernetes credentials or
+            raw adapter errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401': *id001
+        '404': *id001
+        '409': *id001
+        '410': *id001
+        '412': *id001
+        '428': *id001
+        '503': *id001
+        '507': *id001
+        '429': *id001
+  /v1/plans:
+    post:
+      summary: Create plan
+      operationId: create_plan
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Successful domain response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          links:
+            execute:
+              operationId: execute_plan
+              parameters:
+                header.If-Match: $response.body#/etag
+                header.Idempotency-Key: $response.body#/planID
+              requestBody:
+                planID: $response.body#/planID
+                planDigest: $response.body#/planDigest
+        '400': *id001
+        '401': *id001
+        '404': *id001
+        '409': *id001
+        '410': *id001
+        '412': *id001
+        '428': *id001
+        '503': *id001
+        '507': *id001
+        '429': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanRequest'
+  /v1/operations:
+    post:
+      summary: Execute plan
+      operationId: execute_plan
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Successful domain response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+        '400': *id001
+        '401': *id001
+        '404': *id001
+        '409': *id001
+        '410': *id001
+        '412': *id001
+        '428': *id001
+        '503': *id001
+        '507': *id001
+        '201':
+          description: Intent persisted atomically with durable idempotency record;
+            consumption unverified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+          links:
+            readOperation:
+              operationId: get_operation
+              parameters:
+                path.id: $response.body#/operationID
+        '429': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Execute'
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{8,128}$
+  /v1/operations/{id}:
+    get:
+      summary: Get operation
+      operationId: get_operation
+      x-implementation-status: implemented
+      responses:
+        '200':
+          description: Successful domain response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+        '400': *id001
+        '401': *id001
+        '404': *id001
+        '409': *id001
+        '410': *id001
+        '412': *id001
+        '428': *id001
+        '503': *id001
+        '507': *id001
+        '429': *id001
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/resources/{kind}:
+    get:
+      operationId: get_resources
+      summary: List owner domain resources
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          enum:
+          - services
+          - peers
+          - policies
+          - links
+          - exports
+          - imports
+          - identities
+      responses:
+        '200':
+          description: Owner-scoped domain projection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceList'
+        '401': *id001
+        '503': *id001
+        '429': *id001
+      x-implementation-status: implemented
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          additionalProperties: false
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+    Target:
+      type: object
+      required:
+      - uid
+      - revision
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        revision:
+          type: string
+          description: Opaque Kubernetes resource version; not a consumer acknowledgement
+    Desired:
+      oneOf:
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: export.set
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            properties:
+              enabled:
+                type: boolean
+              ttlSeconds:
+                type: integer
+                minimum: 30
+                maximum: 86400
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: peer.suspend
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters: &id002
+            type: object
+            additionalProperties: false
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: peer.resume
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters: *id002
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: policy.quota.set
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters:
+            type: object
+            additionalProperties: false
+            required:
+            - maxAdvertisements
+            properties:
+              maxAdvertisements:
+                type: integer
+                minimum: 0
+                maximum: 10000
+      description: Targets are configured owner domain IDs. The client cannot select
+        Kubernetes namespaces or API paths. Quota zero rejects new advertisements;
+        existing leases expire normally.
+    Observation:
+      type: object
+      required:
+      - apiVersion
+      - mode
+      - data
+      properties:
+        apiVersion:
+          const: v1
+        mode:
+          const: observe-only
+        data:
+          type: object
+          description: Existing product Observation API domain response; no Kubernetes
+            Secret or raw CRD spec
+    Verification:
+      type: object
+      required:
+      - state
+      - evidence
+      properties:
+        state:
+          enum:
+          - not_run
+          - consumerVerified
+          - failed
+        evidence:
+          type: array
+          items:
+            type: object
+    Status:
+      type: object
+      required:
+      - apiVersion
+      - product
+      - verification
+      properties:
+        apiVersion:
+          const: v1
+        product:
+          const: among
+        verification:
+          $ref: '#/components/schemas/Verification'
+        capabilities:
+          type: array
+          items:
+            type: string
+    PlanRequest:
+      oneOf:
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: export.set
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            properties:
+              enabled:
+                type: boolean
+              ttlSeconds:
+                type: integer
+                minimum: 30
+                maximum: 86400
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: peer.suspend
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters: &id003
+            type: object
+            additionalProperties: false
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: peer.resume
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters: *id003
+      - type: object
+        required:
+        - action
+        - target
+        - parameters
+        additionalProperties: false
+        properties:
+          action:
+            const: policy.quota.set
+          target:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9.-]{0,252}$
+          parameters:
+            type: object
+            additionalProperties: false
+            required:
+            - maxAdvertisements
+            properties:
+              maxAdvertisements:
+                type: integer
+                minimum: 0
+                maximum: 10000
+      description: Targets are configured owner domain IDs. The client cannot select
+        Kubernetes namespaces or API paths. Quota zero rejects new advertisements;
+        existing leases expire normally.
+    Plan:
+      type: object
+      required:
+      - planID
+      - planDigest
+      - target
+      - etag
+      - delta
+      - desired
+      - expiresAt
+      properties:
+        planID:
+          type: string
+        planDigest:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        target:
+          $ref: '#/components/schemas/Target'
+        etag:
+          type: string
+          pattern: ^"[a-f0-9]{64}"$
+        delta:
+          type: object
+        desired:
+          $ref: '#/components/schemas/Desired'
+        expiresAt:
+          type: integer
+          description: "Unix epoch seconds; default 120-second preview TTL, configurable\
+            \ 1\u2013300 seconds."
+    Execute:
+      type: object
+      additionalProperties: false
+      required:
+      - planID
+      - planDigest
+      properties:
+        planID:
+          type: string
+        planDigest:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+    Operation:
+      type: object
+      required:
+      - operationID
+      - status
+      - delivery
+      - desired
+      - observed
+      - verification
+      properties:
+        operationID:
+          type: string
+        status:
+          enum:
+          - accepted
+          - reconciling
+          - ready
+          - failed
+        delivery:
+          type: object
+          required:
+          - state
+          - resourceRevision
+          properties:
+            state:
+              enum:
+              - persisted
+              - superseded
+            resourceRevision:
+              type:
+              - string
+              - 'null'
+              description: Null when atomic durable ledger cannot record its own new
+                resourceVersion
+        desired:
+          type: object
+          required:
+          - revision
+          - state
+          properties:
+            revision:
+              type: string
+              pattern: ^[a-f0-9]{64}$
+            state:
+              $ref: '#/components/schemas/Desired'
+        observed:
+          type: object
+          required:
+          - revision
+          - state
+          properties:
+            revision:
+              type:
+              - string
+              - 'null'
+            state:
+              type:
+              - object
+              - 'null'
+              description: Null until a controller consumption observer is implemented
+        verification:
+          $ref: '#/components/schemas/Verification'
+    Resource:
+      type: object
+      required:
+      - id
+      - uid
+      - revision
+      - state
+      properties:
+        id:
+          type: string
+        uid:
+          type: string
+        revision:
+          type: string
+        state:
+          type:
+          - string
+          - 'null'
+      description: Domain identity/state projection; never raw Kubernetes spec or
+        Secret/private identity material.
+    ResourceList:
+      type: object
+      required:
+      - apiVersion
+      - kind
+      - items
+      properties:
+        apiVersion:
+          const: v1
+        kind:
+          enum:
+          - services
+          - peers
+          - policies
+          - links
+          - exports
+          - imports
+          - identities
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'

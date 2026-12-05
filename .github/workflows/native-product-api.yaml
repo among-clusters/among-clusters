@@ -1,0 +1,28 @@
+name: Native product API candidate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-api:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.93.1 --profile minimal --component rustfmt
+      - name: Format, locked unit tests and native binary build
+        working-directory: api-service
+        run: |
+          cargo +1.93.1 fmt --check
+          cargo +1.93.1 test --locked
+          cargo +1.93.1 build --locked
+      - name: Check source contract, offline assets and OpenAPI document
+        run: |
+          python3 -m venv "$RUNNER_TEMP/product-contract-env"
+          "$RUNNER_TEMP/product-contract-env/bin/pip" install -r api-service/tests/requirements.lock
+          "$RUNNER_TEMP/product-contract-env/bin/python" -m unittest discover -s api-service/tests -p 'test_*.py' -v
+          "$RUNNER_TEMP/product-contract-env/bin/python" -c 'import yaml; from openapi_spec_validator import validate; validate(yaml.safe_load(open("api/openapi.yaml")))'
