@@ -10,6 +10,7 @@ RESOURCES = {'services': 'services', 'peers': 'peers.peering.re8ch.com', 'links'
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version', action='version', version='amongctl 0.1.0-dev')
     p.add_argument('--kubeconfig', required=True)
     p.add_argument('--context', required=True)
     p.add_argument('--namespace', required=True)
