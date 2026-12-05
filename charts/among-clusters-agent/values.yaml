@@ -68,3 +68,7 @@ resources:
 # Customer Hub CA; empty keeps normal system roots.
 hubTLS:
   caSecret: ""
+
+# Optional least-privilege Service inventory boundary; empty preserves all namespaces.
+serviceDiscovery:
+  namespace: ""

@@ -23,6 +23,7 @@ spec:
           image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           command: [/agent]
           env:
+            - {name: SERVICE_NAMESPACE, value: {{ .Values.serviceDiscovery.namespace | quote }}}
             - {name: CLUSTER_ID, value: "{{ .Values.clusterID }}"}
             - {name: TENANT, value: "{{ .Values.tenant }}"}
             - {name: TRUST_DOMAIN, value: "{{ .Values.trustDomain }}"}

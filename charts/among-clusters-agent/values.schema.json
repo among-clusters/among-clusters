@@ -2,6 +2,7 @@
   "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object",
   "required":["clusterID","tenant","trustDomain","hubEndpoint","image","gateway","invitation"],
   "properties":{
+    "serviceDiscovery":{"type":"object","additionalProperties":false,"properties":{"namespace":{"type":"string","maxLength":63,"pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}}},
     "hubTLS":{"type":"object","additionalProperties":false,"properties":{"caSecret":{"type":"string"}}},
     "clusterID":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*$"},
     "tenant":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*$"},
