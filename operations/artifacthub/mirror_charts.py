@@ -71,10 +71,29 @@ def validate(plan, product, root):
     return plan
 
 
+class RegistryRedirect(urllib.request.HTTPRedirectHandler):
+    """Allow HTTPS blob storage redirects without forwarding owner credentials."""
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlsplit(request.full_url)
+        new = urllib.parse.urlsplit(urllib.parse.urljoin(request.full_url, newurl))
+        if new.scheme != 'https' or new.username is not None or new.password is not None:
+            raise ValueError('registry redirects must use HTTPS without URL credentials')
+        same_origin = (old.scheme, old.hostname, old.port or 443) == (new.scheme, new.hostname, new.port or 443)
+        if not same_origin and not (old.hostname == 'ghcr.io' and '/blobs/' in old.path and request.get_method() in ('GET', 'HEAD')):
+            raise ValueError('cross-origin redirects are allowed only for registry blob downloads')
+        redirected = super().redirect_request(request, fp, code, msg, headers, newurl)
+        if redirected is not None and not same_origin:
+            for name in list(redirected.headers) + list(redirected.unredirected_hdrs):
+                if name.lower() in ('authorization', 'proxy-authorization'):
+                    redirected.remove_header(name)
+        return redirected
+
+
 class Registry:
     def __init__(self):
         self.tokens = {}
         self.lock = threading.Lock()
+        self.opener = urllib.request.build_opener(RegistryRedirect())
 
     def get(self, repository, path, *, destination=False):
         if repository not in ALLOWED_REPOSITORIES:
@@ -91,12 +110,12 @@ class Registry:
                     if not actor or not credential:
                         raise ValueError('destination readback requires the owner workflow credential')
                     headers['Authorization'] = 'Basic ' + base64.b64encode((actor + ':' + credential).encode()).decode()
-                with urllib.request.urlopen(urllib.request.Request('https://ghcr.io/token?' + query, headers=headers), timeout=30) as r:
+                with self.opener.open(urllib.request.Request('https://ghcr.io/token?' + query, headers=headers), timeout=30) as r:
                     token = json.load(r)['token']
                 self.tokens[cache_key] = token
         request = urllib.request.Request('https://ghcr.io/v2/' + repo + path, headers={'Authorization': 'Bearer ' + token, 'Accept': ACCEPT})
         try:
-            with urllib.request.urlopen(request, timeout=45) as r:
+            with self.opener.open(request, timeout=45) as r:
                 data = r.read()
                 digest = r.headers.get('Docker-Content-Digest')
                 if digest is not None and sha(data) != digest:

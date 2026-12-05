@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.request
 
 SPEC = importlib.util.spec_from_file_location('mirror_charts', Path(__file__).with_name('mirror_charts.py'))
 mirror = importlib.util.module_from_spec(SPEC)
@@ -36,6 +37,19 @@ class MirrorBoundaryTest(unittest.TestCase):
                       'repositoryID': mirror.POLICIES['advfab'][1]['advanced-fabric'], 'metadata': 'artifacthub-repo.yml',
                       'versions': [{'tag': '1.0.0-rc.18', 'source': 'ghcr.io/advanced-fabrics/charts/advanced-fabric', 'digest': mirror.sha(self.registry.manifest)}]}
         self.plan = {'version': 1, 'product': 'advfab', 'repository': 'pillars-infra/advanced-fabrics-core', 'charts': [self.chart]}
+
+    def test_blob_redirect_drops_authorization_and_rejects_downgrade(self):
+        handler = mirror.RegistryRedirect()
+        request = urllib.request.Request('https://ghcr.io/v2/pillars-infra/charts/advanced-fabric/blobs/sha256:abc', headers={'Authorization': 'Bearer test-only'})
+        redirected = handler.redirect_request(request, None, 302, 'Found', {}, 'https://pkg-containers.githubusercontent.com/blob')
+        self.assertFalse(redirected.has_header('Authorization'))
+        same = handler.redirect_request(request, None, 302, 'Found', {}, 'https://ghcr.io/v2/another-blob')
+        self.assertEqual(same.get_header('Authorization'), 'Bearer test-only')
+        with self.assertRaises(ValueError):
+            handler.redirect_request(request, None, 302, 'Found', {}, 'http://pkg-containers.githubusercontent.com/blob')
+        token = urllib.request.Request('https://ghcr.io/token', headers={'Authorization': 'Basic test-only'})
+        with self.assertRaises(ValueError):
+            handler.redirect_request(token, None, 302, 'Found', {}, 'https://unreviewed.example/token')
 
     def test_registry_rejects_unreviewed_or_ambiguous_urls_before_network(self):
         registry = mirror.Registry()
