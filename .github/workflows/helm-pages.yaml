@@ -6,6 +6,7 @@ on:
       - operations/artifacthub/build_http_channel.py
       - scripts/update_helm_pages.py
       - operations/artifacthub/test_helm_pages.py
+      - operations/artifacthub/test_http_channel.py
   workflow_dispatch:
     inputs:
       mode:
@@ -52,6 +53,7 @@ jobs:
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
         with: {version: v4.2.3}
       - run: python3 -m unittest discover -s operations/artifacthub -p 'test_helm_pages.py' -v
+      - run: python3 -m unittest discover -s operations/artifacthub -p 'test_http_channel.py' -v
   build:
     if: github.event_name != 'pull_request' && github.repository == 'pillars-infra/among-clusters'
     needs: validate

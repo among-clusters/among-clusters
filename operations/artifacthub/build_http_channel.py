@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -29,6 +30,11 @@ class PagesRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def http_get(url):
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != 'https' or parsed.hostname != 'pillars-infra.github.io' or parsed.username is not None or parsed.port not in (None, 443) or parsed.query or parsed.fragment:
+        raise ValueError('HTTP history must use the exact credential-free Pages HTTPS origin')
+    if not re.fullmatch(r'/(?:advanced-fabrics-core|among-clusters/among-clusters(?:-agent|-hub|-headlamp)?)/(?:index\.yaml|[a-z0-9.-]+\.tgz)', parsed.path):
+        raise ValueError('HTTP history path is outside the product channels')
     try:
         with urllib.request.build_opener(PagesRedirect()).open(url, timeout=60) as response:
             return response.read()
