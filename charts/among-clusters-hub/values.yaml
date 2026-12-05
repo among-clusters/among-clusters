@@ -19,6 +19,8 @@ gateway:
 certificate:
   issuer: re8ch-cloudflare-dns01
 publication:
+  # Disable when an operator-owned ingress exposes the Hub Service.
+  enabled: true
   bootstrapTarget: ""
   selectedEdge: ""
 ciliumPolicy:

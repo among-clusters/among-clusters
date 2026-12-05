@@ -240,7 +240,6 @@ spec:
                   type: array
                   x-kubernetes-list-type: set
                   items: {type: string, pattern: '^[a-z0-9][a-z0-9._/-]{2,127}$'}
-              additionalProperties: false
             status:
               type: object
               properties:

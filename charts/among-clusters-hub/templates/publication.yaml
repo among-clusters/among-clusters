@@ -1,3 +1,4 @@
+{{- if .Values.publication.enabled }}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata: {name: among-clusters-ingest-tls, namespace: "{{ .Values.gateway.namespace }}"}
@@ -48,3 +49,5 @@ metadata:
 spec:
   ingressClassName: external-dns-only
   rules: [{host: "{{ .Values.hostname }}"}]
+
+{{- end }}

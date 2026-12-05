@@ -36,6 +36,11 @@ gateway:
     nodePort: 0
   exports: []
   imports: []
+  # Explicit consumers of local imported-service listeners.
+  importsAllowedFrom:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: credential-broker}}
+  # Additional native NetworkPolicy egress rules for reviewed local exports.
+  exportEgress: []
   # BYOC clusters normally dial the provider-owned public authority and keep
   # this authenticated QUIC session alive. Either side may open service streams
   # over it; consumers never need a route to a customer's private Node IP.
