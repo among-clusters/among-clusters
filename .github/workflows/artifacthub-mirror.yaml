@@ -1,0 +1,75 @@
+name: Reviewed Artifact Hub chart mirror
+on:
+  pull_request:
+    paths: [operations/artifacthub/**, .github/workflows/artifacthub-mirror.yaml]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Metadata bootstrap, no-write preview, or reviewed chart mirror
+        type: choice
+        options: [preview, metadata-only, apply]
+        default: preview
+        required: true
+      expected_plan_digest:
+        description: Accepted sha256 of operations/artifacthub/mirror-plan.json
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  boundaries:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with: {persist-credentials: false}
+      - run: python3 -m unittest discover -s operations/artifacthub -p 'test_*.py' -v
+  mirror:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'pillars-infra/among-clusters'
+    needs: boundaries
+    concurrency:
+      group: artifacthub-registry-maintenance
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      MODE: ${{ inputs.mode }}
+      EXPECTED_PLAN_DIGEST: ${{ inputs.expected_plan_digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with: {persist-credentials: false}
+      - name: Install pinned ORAS
+        run: |
+          curl --fail --silent --show-error --location https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz -o "$RUNNER_TEMP/oras.tar.gz"
+          echo "d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1  $RUNNER_TEMP/oras.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP" oras
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Authenticate only this product-owned workflow
+        run: |
+          umask 077
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin --registry-config "$RUNNER_TEMP/registry.json"
+      - name: Execute accepted maintenance plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=()
+          case "$MODE" in
+            preview) ;;
+            metadata-only) flags+=(--metadata-only --apply) ;;
+            apply) flags+=(--apply) ;;
+            *) exit 2 ;;
+          esac
+          python3 operations/artifacthub/mirror_charts.py --product among \
+            --plan operations/artifacthub/mirror-plan.json --expected-plan-digest "$EXPECTED_PLAN_DIGEST" \
+            --registry-config "$RUNNER_TEMP/registry.json" --receipt "$RUNNER_TEMP/mirror-receipt.json" "${flags[@]}"
+      - name: Preserve public artifact readback receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: artifacthub-mirror-receipt
+          path: ${{ runner.temp }}/mirror-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
