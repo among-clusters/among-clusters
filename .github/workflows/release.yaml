@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
+      - name: Resolve repository-owned publication targets
+        id: registry
+        run: bash scripts/registry-targets.sh >> "$GITHUB_OUTPUT"
       - name: Require chart and tag versions to agree
         run: |
           version=${GITHUB_REF_NAME#v}
@@ -28,14 +31,14 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/among-clusters/among-clusters:${{ github.ref_name }}
+          tags: ${{ steps.registry.outputs.image }}:${{ github.ref_name }}
           platforms: linux/amd64,linux/arm64
           provenance: mode=max
           sbom: true
       - uses: sigstore/cosign-installer@v3
       - name: Keyless-sign immutable image
         env: {DIGEST: "${{ steps.image.outputs.digest }}"}
-        run: cosign sign --yes "ghcr.io/among-clusters/among-clusters@$DIGEST"
+        run: cosign sign --yes "${{ steps.registry.outputs.image }}@$DIGEST"
       - uses: azure/setup-helm@v4
       - uses: oras-project/setup-oras@v1
       - name: Package and publish four OCI charts
@@ -47,17 +50,17 @@ jobs:
           for chart in among-clusters-hub among-clusters-agent among-clusters-headlamp among-clusters; do
             helm package charts/$chart --destination dist
             for attempt in 1 2 3; do
-              if helm push "dist/$chart-$version.tgz" oci://ghcr.io/among-clusters/charts; then
+              if helm push "dist/$chart-$version.tgz" oci://${{ steps.registry.outputs.charts }}; then
                 break
               fi
               test "$attempt" -lt 3
               sleep $((attempt * 5))
             done
-            cosign sign --yes "ghcr.io/among-clusters/charts/$chart:$version"
-            oras push ghcr.io/among-clusters/charts/$chart:artifacthub.io \
+            cosign sign --yes "${{ steps.registry.outputs.charts }}/$chart:$version"
+            oras push ${{ steps.registry.outputs.charts }}/$chart:artifacthub.io \
               --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
               "artifacthub/helm/$chart/artifacthub-repo.yml":application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml
-            cosign sign --yes ghcr.io/among-clusters/charts/$chart:artifacthub.io
+            cosign sign --yes ${{ steps.registry.outputs.charts }}/$chart:artifacthub.io
           done
       - name: Verify and publish native Headlamp archive
         env:
