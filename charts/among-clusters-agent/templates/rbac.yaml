@@ -3,17 +3,25 @@ kind: ServiceAccount
 metadata: {name: among-clusters-agent}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata: {name: among-clusters-agent-observer}
+kind: {{ ternary "Role" "ClusterRole" (ne .Values.serviceDiscovery.namespace "") }}
+metadata:
+  name: among-clusters-agent-observer
+  {{- if .Values.serviceDiscovery.namespace }}
+  namespace: {{ .Values.serviceDiscovery.namespace }}
+  {{- end }}
 rules:
   - apiGroups: [""]
     resources: [services]
     verbs: [get, list]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata: {name: among-clusters-agent-observer}
-roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: among-clusters-agent-observer}
+kind: {{ ternary "RoleBinding" "ClusterRoleBinding" (ne .Values.serviceDiscovery.namespace "") }}
+metadata:
+  name: among-clusters-agent-observer
+  {{- if .Values.serviceDiscovery.namespace }}
+  namespace: {{ .Values.serviceDiscovery.namespace }}
+  {{- end }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: {{ ternary "Role" "ClusterRole" (ne .Values.serviceDiscovery.namespace "") }}, name: among-clusters-agent-observer}
 subjects: [{kind: ServiceAccount, name: among-clusters-agent, namespace: "{{ .Release.Namespace }}"}]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

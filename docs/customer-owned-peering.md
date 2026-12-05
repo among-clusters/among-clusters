@@ -63,3 +63,33 @@ pinned chart upgrade afterward. The script is idempotent for Recreate.
 Helm's API-connected dry-run is not a Kubernetes admission dry-run for every
 object. The independent API-server CI exercises both CRD admission and this
 existing-Deployment migration; live acceptance still remains required.
+
+## Optional namespaced Service inventory
+
+`serviceDiscovery.namespace` on the Agent chart sets `SERVICE_NAMESPACE`. An
+empty value preserves the existing cluster-wide Service observer and heartbeat
+inventory. A selected namespace limits both discovery and heartbeat counts to
+that namespace and renders a Role/RoleBinding there instead of the global
+Service observer ClusterRole/ClusterRoleBinding. The Agent ServiceAccount stays
+in its own runtime namespace; the selected application namespace must already
+exist. Identity and route-state access stays in the Agent runtime namespace.
+
+This option does not make the Hub's global reconciler a multi-tenant namespace
+sandbox. Candidate1 still uses the old global inventory behavior. The optional
+scoped implementation is introduced separately so deployed candidate1 tags are
+not rewritten. A403 inventory failure previously prevented identity heartbeats;
+it is not evidence of a working namespaced Agent without this option.
+
+Real fault qualification for the scoped option uses
+`delivery/qa/fault_lifecycle.py` in an isolated namespace, with no global Role or
+CRD writes. It verifies wrong CA and wrong SAN rejection, corrected trust,
+retained signing identity across Agent restarts, frozen accepted heartbeat
+generation while the Hub is down, and increasing generation after cold Hub
+restart. The fixture's Hub RBAC intentionally disables global reconciliation;
+this does not certify general Hub namespace isolation or cross-cluster QUIC.
+
+A live process and persisted `ClusterIdentity.status.state=Ready` are not current
+connectivity observations. During the outage the recorded `lastSeenAt` and
+accepted generation stop advancing even while that stored state remains Ready.
+Consumers must inspect freshness; this change does not add a derived liveness
+or data-plane-ready claim.

@@ -114,3 +114,75 @@ func TestCustomerGatewayPolicyBoundaries(t *testing.T) {
 		break
 	}
 }
+
+func TestAgentServiceNamespaceScopesRBACAndKeepsDefault(t *testing.T) {
+	if _, err := exec.LookPath("helm"); err != nil {
+		t.Skip("helm renderer required")
+	}
+	for _, scope := range []string{"", "customer-apps"} {
+		args := []string{"template", "customer", "../../charts/among-clusters-agent", "--namespace", "agent-runtime", "--set", "image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "--set", "clusterID=customer-a", "--set", "tenant=customer", "--set", "trustDomain=a.customer.example", "--set", "gateway.enabled=false", "--set", "serviceDiscovery.namespace=" + scope}
+		raw, err := exec.Command("helm", args...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("render: %v %s", err, raw)
+		}
+		decoder := yaml.NewYAMLOrJSONDecoder(bytes.NewReader(raw), 4096)
+		foundRole, foundBinding, foundEnv := false, false, false
+		for {
+			var d map[string]any
+			err := decoder.Decode(&d)
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(d) == 0 {
+				continue
+			}
+			meta := d["metadata"].(map[string]any)
+			kind := d["kind"].(string)
+			if meta["name"] == "among-clusters-agent-observer" {
+				expectedRole, expectedBinding := "ClusterRole", "ClusterRoleBinding"
+				if scope != "" {
+					expectedRole, expectedBinding = "Role", "RoleBinding"
+					if meta["namespace"] != scope {
+						t.Fatal("RBAC escaped selected namespace", d)
+					}
+				}
+				if kind == expectedRole {
+					foundRole = true
+				}
+				if kind == expectedBinding {
+					foundBinding = true
+					ref := d["roleRef"].(map[string]any)
+					if ref["kind"] != expectedRole {
+						t.Fatal("wrong binding kind", d)
+					}
+					subjects := d["subjects"].([]any)
+					if subjects[0].(map[string]any)["namespace"] != "agent-runtime" {
+						t.Fatal("wrong identity namespace", d)
+					}
+				}
+				if kind != expectedRole && kind != expectedBinding {
+					t.Fatal("unexpected inventory privilege kind", d)
+				}
+			}
+			if kind == "Deployment" && meta["name"] == "among-clusters-agent" {
+				spec := d["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any)
+				container := spec["containers"].([]any)[0].(map[string]any)
+				for _, item := range container["env"].([]any) {
+					e := item.(map[string]any)
+					if e["name"] == "SERVICE_NAMESPACE" {
+						foundEnv = true
+						if e["value"] != scope {
+							t.Fatal("runtime namespace differs from RBAC", e)
+						}
+					}
+				}
+			}
+		}
+		if !foundRole || !foundBinding || !foundEnv {
+			t.Fatalf("scope %q incomplete: role=%v binding=%v env=%v", scope, foundRole, foundBinding, foundEnv)
+		}
+	}
+}

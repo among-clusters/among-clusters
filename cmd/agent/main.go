@@ -24,6 +24,7 @@ import (
 	rbacv1 "k8s.io/api/rbac/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"log"
@@ -38,6 +39,7 @@ import (
 type agent struct {
 	client                                                                                           kubernetes.Interface
 	clusterID, tenant, trustDomain, endpoint, namespace, secretName, gatewayEndpoint, brokerEndpoint string
+	serviceNamespace                                                                                 string
 	key                                                                                              ed25519.PrivateKey
 	sequence                                                                                         uint64
 	http                                                                                             *http.Client
@@ -62,11 +64,15 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	scope := os.Getenv("SERVICE_NAMESPACE")
+	if err := validateServiceNamespace(scope); err != nil {
+		log.Fatal(err)
+	}
 	hubClient, err := producttls.Client(os.Getenv("HUB_CA_FILE"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	a := &agent{client: client, clusterID: must("CLUSTER_ID"), tenant: must("TENANT"), trustDomain: must("TRUST_DOMAIN"), endpoint: must("HUB_ENDPOINT"), namespace: env("POD_NAMESPACE", "among-clusters"), secretName: env("IDENTITY_SECRET", "among-clusters-agent-identity"), gatewayEndpoint: os.Getenv("GATEWAY_ENDPOINT"), brokerEndpoint: os.Getenv("BROKER_ENDPOINT"), http: hubClient}
+	a := &agent{client: client, serviceNamespace: scope, clusterID: must("CLUSTER_ID"), tenant: must("TENANT"), trustDomain: must("TRUST_DOMAIN"), endpoint: must("HUB_ENDPOINT"), namespace: env("POD_NAMESPACE", "among-clusters"), secretName: env("IDENTITY_SECRET", "among-clusters-agent-identity"), gatewayEndpoint: os.Getenv("GATEWAY_ENDPOINT"), brokerEndpoint: os.Getenv("BROKER_ENDPOINT"), http: hubClient}
 	if err = json.Unmarshal([]byte(env("PEER_CONFIRMATIONS", "[]")), &a.confirmations); err != nil {
 		log.Fatalf("PEER_CONFIRMATIONS: %v", err)
 	}
@@ -249,8 +255,17 @@ func (a *agent) register(ctx context.Context, id, token string) error {
 	}
 	return nil
 }
+
+// Empty preserves cluster-wide discovery; a configured namespace is an explicit
+// owner boundary for both inventory counts and advertised Service snapshots.
+func validateServiceNamespace(value string) error {
+	if value != "" && len(validation.IsDNS1123Label(value)) != 0 {
+		return fmt.Errorf("SERVICE_NAMESPACE must be empty or a valid Kubernetes namespace")
+	}
+	return nil
+}
 func (a *agent) heartbeat(ctx context.Context) error {
-	services, err := a.client.CoreV1().Services(metav1.NamespaceAll).List(ctx, metav1.ListOptions{LabelSelector: "peering.re8ch.com/advertise=true"})
+	services, err := a.client.CoreV1().Services(a.serviceNamespace).List(ctx, metav1.ListOptions{LabelSelector: "peering.re8ch.com/advertise=true"})
 	if err != nil {
 		return err
 	}
@@ -268,7 +283,7 @@ func splitValues(value string) []string {
 }
 
 func (a *agent) advertisedServices(ctx context.Context) ([]model.AdvertisedService, error) {
-	list, err := a.client.CoreV1().Services(metav1.NamespaceAll).List(ctx, metav1.ListOptions{LabelSelector: "peering.re8ch.com/advertise=true"})
+	list, err := a.client.CoreV1().Services(a.serviceNamespace).List(ctx, metav1.ListOptions{LabelSelector: "peering.re8ch.com/advertise=true"})
 	if err != nil {
 		return nil, err
 	}
