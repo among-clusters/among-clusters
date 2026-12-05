@@ -11,13 +11,17 @@ spec:
       {{- with .Values.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}
       {{- end }}
-      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: hub
           image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           imagePullPolicy: IfNotPresent
           command: [/hub]
           env:
+            {{- if .Values.tls.existingSecret }}
+            - {name: HUB_TLS_CERT_FILE, value: /tls/tls.crt}
+            - {name: HUB_TLS_KEY_FILE, value: /tls/tls.key}
+            {{- end }}
             - name: POD_IP
               valueFrom: {fieldRef: {fieldPath: status.podIP}}
             - name: ADMIN_TOKEN
@@ -26,12 +30,28 @@ spec:
             - {name: RECONCILE_INTERVAL, value: {{ .Values.reconcileInterval | quote }}}
             {{- include "among-clusters-hub.sentryEnv" . | nindent 12 }}
           ports: [{name: http, containerPort: 8080}, {name: metrics, containerPort: 9090}]
-          readinessProbe: {httpGet: {path: /healthz, port: http}}
-          livenessProbe: {httpGet: {path: /healthz, port: http}}
+          readinessProbe: {httpGet: {scheme: {{ ternary "HTTPS" "HTTP" (ne .Values.tls.existingSecret "") }}, path: /healthz, port: http}}
+          livenessProbe: {httpGet: {scheme: {{ ternary "HTTPS" "HTTP" (ne .Values.tls.existingSecret "") }}, path: /healthz, port: http}}
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           resources: {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.tls.existingSecret }}
+          volumeMounts: [{name: tls, mountPath: /tls, readOnly: true}]
+          {{- end }}
+      {{- if .Values.tls.existingSecret }}
+      volumes: [{name: tls, secret: {secretName: {{ .Values.tls.existingSecret }}, defaultMode: 0440}}]
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service
 metadata: {name: among-clusters-hub, labels: {app.kubernetes.io/name: among-clusters-hub}}
-spec: {selector: {app.kubernetes.io/name: among-clusters-hub}, ports: [{name: http, port: 80, targetPort: http}, {name: metrics, port: 9090, targetPort: metrics}]}
+spec:
+  type: {{ .Values.service.type }}
+  selector: {app.kubernetes.io/name: among-clusters-hub}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      {{- if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}
+      nodePort: {{ .Values.service.nodePort }}
+      {{- end }}
+    - {name: metrics, port: 9090, targetPort: metrics}

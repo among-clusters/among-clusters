@@ -36,6 +36,9 @@ gateway:
     nodePort: 0
   exports: []
   imports: []
+  importsAllowedFrom:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: credential-broker}}
+  exportEgress: []
   # BYOC clusters normally dial the provider-owned public authority and keep
   # this authenticated QUIC session alive. Either side may open service streams
   # over it; consumers never need a route to a customer's private Node IP.
@@ -61,3 +64,7 @@ ciliumPolicy:
 resources:
   requests: {cpu: 25m, memory: 32Mi}
   limits: {cpu: 250m, memory: 128Mi}
+
+# Customer Hub CA; empty keeps normal system roots.
+hubTLS:
+  caSecret: ""

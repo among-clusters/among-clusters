@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
+	"github.com/re8ch/among-clusters/internal/producttls"
 	"github.com/re8ch/among-clusters/internal/telemetry"
 	"log"
 	"net/http"
@@ -45,5 +47,21 @@ func main() {
 	go (&api.SovereignReconciler{Client: client, Core: core, ManagedAccessEnabled: api.ManagedAccessFromEnv(), Interval: interval}).Run(context.Background())
 	log.Printf("AmongClusters hub listening on %s", address)
 	go diagnostics.ServeMetrics()
-	log.Fatal(http.ListenAndServe(address, diagnostics.Handler(server.Handler())))
+	httpServer := &http.Server{Addr: address, Handler: diagnostics.Handler(server.Handler()), ReadHeaderTimeout: 10 * time.Second}
+	certFile, keyFile := os.Getenv("HUB_TLS_CERT_FILE"), os.Getenv("HUB_TLS_KEY_FILE")
+	if certFile != "" || keyFile != "" {
+		if certFile == "" || keyFile == "" {
+			log.Fatal("both HUB_TLS_CERT_FILE and HUB_TLS_KEY_FILE are required")
+		}
+		config, err := producttls.ServerConfig(certFile, keyFile)
+		if err != nil {
+			log.Fatal(err)
+		}
+		listener, err := tls.Listen("tcp", address, config)
+		if err != nil {
+			log.Fatal(err)
+		}
+		log.Fatal(httpServer.Serve(listener))
+	}
+	log.Fatal(httpServer.ListenAndServe())
 }

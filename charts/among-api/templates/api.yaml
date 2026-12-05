@@ -1,0 +1,122 @@
+{{- if .Values.enabled }}
+{{- $name := printf "%s-among-api" .Release.Name | trunc 63 | trimSuffix "-" }}
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: {{ $name }}}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: {{ printf "%s-services" $name }}, namespace: {{ .Values.target.serviceNamespace }}}
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list]
+
+---
+# Source: among-api/templates/api.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: {{ printf "%s-peering" $name }}, namespace: {{ .Release.Namespace }}}
+rules:
+  - apiGroups: [peering.re8ch.com]
+    resources: [peers, peerpolicies, authenticatedlinks, serviceadvertisements, importedservices, clusteridentities]
+    verbs: [get, list]
+
+---
+# Source: among-api/templates/api.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: {{ printf "%s-services" $name }}, namespace: {{ .Values.target.serviceNamespace }}}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-services" $name }}}
+subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ .Release.Namespace }}}]
+
+---
+# Source: among-api/templates/api.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: {{ printf "%s-peering" $name }}, namespace: {{ .Release.Namespace }}}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-peering" $name }}}
+subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ .Release.Namespace }}}]
+
+---
+# Source: among-api/templates/api.yaml
+{{- range $key, $resource := dict "services" "services" "peers" "peers" "policies" "peerpolicies" }}
+{{- $targets := index $.Values.target $key }}
+{{- if $targets }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: {{ printf "%s-%s-write" $name $key }}, namespace: {{ if eq $key "services" }}{{ $.Values.target.serviceNamespace }}{{ else }}{{ $.Release.Namespace }}{{ end }}}
+rules:
+  - apiGroups: [{{ if eq $key "services" }}""{{ else }}peering.re8ch.com{{ end }}]
+    resources: [{{ $resource }}]
+    resourceNames: {{ $targets | toJson }}
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: {{ printf "%s-%s-write" $name $key }}, namespace: {{ if eq $key "services" }}{{ $.Values.target.serviceNamespace }}{{ else }}{{ $.Release.Namespace }}{{ end }}}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-%s-write" $name $key }}}
+subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ $.Release.Namespace }}}]
+---
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata: {name: {{ $name }}}
+spec:
+  type: {{ .Values.service.type }}
+  selector: {app.kubernetes.io/name: {{ $name }}}
+  ports:
+    - {name: https, port: {{ .Values.service.port }}, targetPort: https{{ if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}, nodePort: {{ .Values.service.nodePort }}{{ end }}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ $name }}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: {{ $name }}}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: {{ $name }}}}
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}@{{ required "image.digest is required" .Values.image.digest }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - {name: PRODUCT_LISTEN, value: "0.0.0.0:8443"}
+            - {name: PRODUCT_KUBE_URL, value: "https://kubernetes.default.svc:443"}
+            - {name: PRODUCT_KUBE_CA_FILE, value: "/var/run/pillars-kubernetes/ca.crt"}
+            - {name: PRODUCT_SA_TOKEN_FILE, value: "/var/run/pillars-kubernetes/token"}
+            - {name: PRODUCT_API_TOKEN_FILE, value: "/auth/token"}
+            - {name: PRODUCT_TLS_CERT_FILE, value: "/tls/tls.crt"}
+            - {name: PRODUCT_TLS_KEY_FILE, value: "/tls/tls.key"}
+            - {name: PRODUCT_NAMESPACE, value: '{{ .Release.Namespace }}'}
+            - {name: PRODUCT_SERVICE_NAMESPACE, value: '{{ .Values.target.serviceNamespace }}'}
+            - {name: PRODUCT_ALLOWED_SERVICES, value: '{{ join "," .Values.target.services }}'}
+            - {name: PRODUCT_ALLOWED_PEERS, value: '{{ join "," .Values.target.peers }}'}
+            - {name: PRODUCT_ALLOWED_POLICIES, value: '{{ join "," .Values.target.policies }}'}
+          ports: [{name: https, containerPort: 8443}]
+          readinessProbe: {httpGet: {scheme: HTTPS, path: /openapi.json, port: https}}
+          livenessProbe: {httpGet: {scheme: HTTPS, path: /openapi.json, port: https}, initialDelaySeconds: 5}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {{ .Values.resources | toYaml | nindent 12 }}
+          volumeMounts:
+            - {name: identity, mountPath: /var/run/pillars-kubernetes, readOnly: true}
+            - {name: auth, mountPath: /auth, readOnly: true}
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: identity
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken: {path: token, expirationSeconds: 3600}
+              - configMap: {name: kube-root-ca.crt, items: [{key: ca.crt, path: ca.crt}]}
+        - name: auth
+          secret: {secretName: {{ required "auth.existingSecret is required" .Values.auth.existingSecret }}, defaultMode: 0440, items: [{key: {{ .Values.auth.key }}, path: token}]}
+        - name: tls
+          secret: {secretName: {{ required "tls.existingSecret is required" .Values.tls.existingSecret }}, defaultMode: 0440, items: [{key: tls.crt, path: tls.crt}, {key: tls.key, path: tls.key}]}
+{{- end }}

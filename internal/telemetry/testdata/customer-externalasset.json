@@ -1,0 +1,1 @@
+{"apiVersion":"peering.re8ch.com/v1alpha1","kind":"ExternalAsset","metadata":{"name":"schema-preflight","namespace":"default"},"spec":{"ownerTenantRef":"customer","kind":"ssh-device","publicKeyFingerprint":"SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","locationRef":"customer-owned","capabilities":["ssh"]}}

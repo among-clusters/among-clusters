@@ -14,6 +14,7 @@ import (
 	"github.com/re8ch/among-clusters/internal/credential"
 	"github.com/re8ch/among-clusters/internal/identity"
 	"github.com/re8ch/among-clusters/internal/model"
+	"github.com/re8ch/among-clusters/internal/producttls"
 	"github.com/re8ch/among-clusters/internal/protocol"
 	"github.com/re8ch/among-clusters/internal/transport"
 	"github.com/re8ch/among-clusters/internal/transport/quicmtls"
@@ -61,7 +62,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	a := &agent{client: client, clusterID: must("CLUSTER_ID"), tenant: must("TENANT"), trustDomain: must("TRUST_DOMAIN"), endpoint: must("HUB_ENDPOINT"), namespace: env("POD_NAMESPACE", "among-clusters"), secretName: env("IDENTITY_SECRET", "among-clusters-agent-identity"), gatewayEndpoint: os.Getenv("GATEWAY_ENDPOINT"), brokerEndpoint: os.Getenv("BROKER_ENDPOINT"), http: &http.Client{Timeout: 10 * time.Second}}
+	hubClient, err := producttls.Client(os.Getenv("HUB_CA_FILE"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	a := &agent{client: client, clusterID: must("CLUSTER_ID"), tenant: must("TENANT"), trustDomain: must("TRUST_DOMAIN"), endpoint: must("HUB_ENDPOINT"), namespace: env("POD_NAMESPACE", "among-clusters"), secretName: env("IDENTITY_SECRET", "among-clusters-agent-identity"), gatewayEndpoint: os.Getenv("GATEWAY_ENDPOINT"), brokerEndpoint: os.Getenv("BROKER_ENDPOINT"), http: hubClient}
 	if err = json.Unmarshal([]byte(env("PEER_CONFIRMATIONS", "[]")), &a.confirmations); err != nil {
 		log.Fatalf("PEER_CONFIRMATIONS: %v", err)
 	}
