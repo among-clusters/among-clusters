@@ -531,7 +531,11 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let services = targets("PRODUCT_ALLOWED_SERVICES")?;
     let peers = targets("PRODUCT_ALLOWED_PEERS")?;
     let policies = targets("PRODUCT_ALLOWED_POLICIES")?;
-    if services.is_empty() && peers.is_empty() && policies.is_empty() {
+    if services.is_empty()
+        && peers.is_empty()
+        && policies.is_empty()
+        && env::var("PRODUCT_ALLOW_EMPTY_TARGETS").as_deref() != Ok("true")
+    {
         return Err("at least one owner target is required".into());
     }
     let app = Arc::new(App {

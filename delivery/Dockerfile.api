@@ -10,6 +10,8 @@ LABEL org.opencontainers.image.source="https://github.com/pillars-infra/among-cl
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /out/among-api /usr/local/bin/among-api
 COPY --from=build /out/among-http /usr/local/bin/among-http
+COPY --from=build /src/LICENSE /usr/share/licenses/pillars/LICENSE
+COPY --from=build /src/api/docs/SCALAR-LICENSE /usr/share/licenses/scalar/LICENSE
 USER 65532:65532
 EXPOSE 8443
 ENTRYPOINT ["/usr/local/bin/among-api"]

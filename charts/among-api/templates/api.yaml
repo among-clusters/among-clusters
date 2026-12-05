@@ -1,10 +1,16 @@
 {{- if .Values.enabled }}
 {{- $name := printf "%s-among-api" .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- $sa := default $name .Values.serviceAccount.name }}
+{{- if not .Values.serviceAccount.create }}
+{{- $sa = required "serviceAccount.name is required for an externally owned identity" .Values.serviceAccount.name }}
+{{- end }}
+{{- if .Values.serviceAccount.create }}
 apiVersion: v1
 kind: ServiceAccount
-metadata: {name: {{ $name }}}
+metadata: {name: {{ $sa }}}
 automountServiceAccountToken: false
 ---
+{{- end }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata: {name: {{ printf "%s-services" $name }}, namespace: {{ .Values.target.serviceNamespace }}}
@@ -29,7 +35,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata: {name: {{ printf "%s-services" $name }}, namespace: {{ .Values.target.serviceNamespace }}}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-services" $name }}}
-subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ .Release.Namespace }}}]
+subjects: [{kind: ServiceAccount, name: {{ $sa }}, namespace: {{ .Release.Namespace }}}]
 
 ---
 # Source: among-api/templates/api.yaml
@@ -37,7 +43,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata: {name: {{ printf "%s-peering" $name }}, namespace: {{ .Release.Namespace }}}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-peering" $name }}}
-subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ .Release.Namespace }}}]
+subjects: [{kind: ServiceAccount, name: {{ $sa }}, namespace: {{ .Release.Namespace }}}]
 
 ---
 # Source: among-api/templates/api.yaml
@@ -57,7 +63,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata: {name: {{ printf "%s-%s-write" $name $key }}, namespace: {{ if eq $key "services" }}{{ $.Values.target.serviceNamespace }}{{ else }}{{ $.Release.Namespace }}{{ end }}}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ printf "%s-%s-write" $name $key }}}
-subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ $.Release.Namespace }}}]
+subjects: [{kind: ServiceAccount, name: {{ $sa }}, namespace: {{ $.Release.Namespace }}}]
 ---
 {{- end }}
 {{- end }}
@@ -75,12 +81,16 @@ kind: Deployment
 metadata: {name: {{ $name }}}
 spec:
   replicas: 1
+  strategy: {type: Recreate, rollingUpdate: null}
   selector: {matchLabels: {app.kubernetes.io/name: {{ $name }}}}
   template:
     metadata: {labels: {app.kubernetes.io/name: {{ $name }}}}
     spec:
-      serviceAccountName: {{ $name }}
+      serviceAccountName: {{ $sa }}
       automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{ . | toJson }}
+      {{- end }}
       securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: api
@@ -96,6 +106,7 @@ spec:
             - {name: PRODUCT_TLS_KEY_FILE, value: "/tls/tls.key"}
             - {name: PRODUCT_NAMESPACE, value: '{{ .Release.Namespace }}'}
             - {name: PRODUCT_SERVICE_NAMESPACE, value: '{{ .Values.target.serviceNamespace }}'}
+            - {name: PRODUCT_ALLOW_EMPTY_TARGETS, value: {{ .Values.target.allowEmpty | quote }}}
             - {name: PRODUCT_ALLOWED_SERVICES, value: '{{ join "," .Values.target.services }}'}
             - {name: PRODUCT_ALLOWED_PEERS, value: '{{ join "," .Values.target.peers }}'}
             - {name: PRODUCT_ALLOWED_POLICIES, value: '{{ join "," .Values.target.policies }}'}
