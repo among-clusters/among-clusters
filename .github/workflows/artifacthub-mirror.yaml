@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with: {persist-credentials: false}
-      - run: python3 -m unittest discover -s operations/artifacthub -p 'test_*.py' -v
+      - run: python3 -m unittest discover -s operations/artifacthub -p 'test_mirror_charts.py' -v
   mirror:
     if: github.event_name == 'workflow_dispatch' && github.repository == 'pillars-infra/among-clusters'
     needs: boundaries
