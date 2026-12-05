@@ -4,8 +4,8 @@ trustDomain: ""
 hubEndpoint: https://among-clusters.re8ch.com
 syncInterval: 60s
 image:
-  repository: ghcr.io/among-clusters/among-clusters
-  digest: ""
+  repository: ghcr.io/pillars-infra/among-clusters
+  digest: "sha256:a82d2dd6dedfc39ddd9859dcf09292b41510189fbc80ea85aecc9a3202898428"
 identitySecret: among-clusters-agent-identity
 nodeSelector: {}
 invitation:
